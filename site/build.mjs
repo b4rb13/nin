@@ -1,0 +1,36 @@
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { fileURLToPath } from 'node:url'
+
+process.chdir(fileURLToPath(new URL('../', import.meta.url)))
+const version = (await readFile('VERSION', 'utf8')).trim()
+const zip = `https://github.com/b4rb13/nin/releases/download/v${version}/Nin-${version}.zip`
+const html = (await readFile('site/index.html', 'utf8'))
+  .replaceAll('{{ZIP}}', zip)
+  .replaceAll('{{VERSION}}', version)
+const { hashes } = JSON.parse(await readFile('site/outlines.json', 'utf8'))
+await mkdir('public/fonts', { recursive: true })
+for (const style of ['Regular', 'Italic']) {
+  const file = `Nin-${style}.woff2`
+  const font = await readFile('fonts/' + file)
+  if (createHash('sha256').update(font).digest('hex') !== hashes[file]) {
+    throw new Error(`${file} changed. Run python site/extract.py to rebuild the glyphs.`)
+  }
+  await writeFile('public/fonts/' + file, font)
+}
+for (const file of ['fonts/nin.css', 'OFL.txt', 'specimen.png']) {
+  await copyFile(file, 'public/' + file)
+}
+for (const file of [
+  'site.css',
+  'site.js',
+  'glyphs.js',
+  'outlines.json',
+  'ui.woff2',
+  'DM-Sans-OFL.txt',
+  'mark.svg',
+]) {
+  await copyFile('site/' + file, 'public/' + file)
+}
+await writeFile('public/index.html', html)
+console.log('Built Nin', version, 'in public/')

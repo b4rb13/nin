@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nin — Armenian &amp; Latin Display Serif</title>
+    <meta
+      name="description"
+      content="Try Nin in Regular and Italic. Set your own Armenian and Latin text, explore the outlines, and download the open source typeface."
+    />
+    <meta name="theme-color" content="#77192c" />
+    <meta property="og:title" content="Նին · Nin — Armenian &amp; Latin" />
+    <meta
+      property="og:description"
+      content="An open source display serif. Try your words in both scripts."
+    />
+    <meta property="og:image" content="https://nin-type.vercel.app/specimen.png" />
+    <link rel="canonical" href="https://nin-type.vercel.app/" />
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/Nin-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Nin-Italic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/fonts/nin.css" />
+    <link rel="stylesheet" href="/site.css" />
+    <script type="module" src="/site.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#playground">Skip to playground</a>
+    <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="down" viewBox="0 0 24 24"><path d="M12 2v14m-6-6 6 6 6-6M4 20h16" /></symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-7-7 7 7-7 7" /></symbol>
+      <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></symbol>
+      <symbol id="reset-icon" viewBox="0 0 24 24">
+        <path d="M3.5 10a8.6 8.6 0 1 1 2.3 8M3.5 3.7v6.4H10" />
+      </symbol>
+      <symbol id="left" viewBox="0 0 24 24"><path d="M3 5h18M3 10h12M3 15h18M3 20h9" /></symbol>
+      <symbol id="center" viewBox="0 0 24 24"><path d="M3 5h18M6 10h12M3 15h18M7.5 20h9" /></symbol>
+      <symbol id="right" viewBox="0 0 24 24"><path d="M3 5h18M9 10h12M3 15h18M12 20h9" /></symbol>
+      <symbol id="mix" viewBox="0 0 24 24">
+        <path d="M3 6h3q2 0 4 3m4 6q2 3 4 3h3M3 18h3c5 0 7-12 12-12h3M18 3l3 3-3 3M18 15l3 3-3 3" />
+      </symbol>
+      <symbol id="copy" viewBox="0 0 24 24">
+        <rect x="8" y="8" width="13" height="13" rx="1.5" />
+        <path d="M4 16H3V3h13v1" />
+      </symbol>
+      <symbol id="link" viewBox="0 0 24 24">
+        <path d="m9 15 6-6m-7 2-3 3a4 4 0 0 0 6 6l3-3M10 7l3-3a4 4 0 0 1 6 6l-3 3" />
+      </symbol>
+      <symbol id="pencil" viewBox="0 0 24 24">
+        <path d="m4 16 13-13 4 4-13 13-5 1 1-5Zm10.5-10.5 4 4" />
+      </symbol>
+      <symbol id="star" viewBox="0 0 40 40">
+        <path
+          fill="currentColor"
+          stroke="none"
+          d="M20 0Q21 18 40 20Q21 21 20 40Q19 21 0 20Q19 18 20 0"
+        />
+      </symbol>
+    </svg>
+    <main>
+      <section class="cover" id="specimen" aria-label="Nin specimens">
+        <header class="shell mast">
+          <a href="#specimen" class="wordmark" aria-label="Nin home"
+            >Nin<svg aria-hidden="true"><use href="#star" /></svg
+          ></a>
+          <nav aria-label="Main">
+            <a href="#playground">Playground</a><a href="#glyphs">Glyphs</a
+            ><a href="#about">About</a>
+          </nav>
+          <a class="download" href="{{ZIP}}"
+            >Download Nin<svg aria-hidden="true"><use href="#down" /></svg
+          ></a>
+        </header>
+        <h1 class="sr">Nin, an open source display serif for Armenian and Latin</h1>
+        <div class="showcase" aria-live="polite" aria-atomic="true">
+          <div class="half"><span id="armenian" lang="hy">Նին</span></div>
+          <button
+            class="flower"
+            id="turn"
+            type="button"
+            aria-label="Swap regular and italic styles"
+            title="Swap styles"
+            aria-pressed="false"
+          >
+            <svg viewBox="-150 -150 300 300" aria-hidden="true" id="lace" fill="none">
+              <use href="#star" width="40" height="40" x="-20" y="-20" />
+            </svg>
+          </button>
+          <div class="half"><span id="latin">Nin</span></div>
+        </div>
+        <div class="shell cover-bottom">
+          <p>
+            <span>Armenian &amp; Latin</span><span class="dot"></span><span>Display serif</span>
+          </p>
+          <div class="pages">
+            <button id="previous" aria-label="Previous specimen">
+              <svg class="reverse"><use href="#arrow" /></svg></button
+            ><span id="page">01 <span>/</span> 05</span
+            ><button id="next" aria-label="Next specimen">
+              <svg><use href="#arrow" /></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+      <section id="playground" class="theme-paper">
+        <div class="shell">
+          <div class="section-head">
+            <h2>Playground</h2>
+            <div class="palette" role="group" aria-label="Color scheme">
+              <button
+                data-theme="paper"
+                aria-label="Parchment"
+                title="Parchment"
+                aria-pressed="true"
+              ></button>
+              <button
+                data-theme="red"
+                aria-label="Pomegranate"
+                title="Pomegranate"
+                aria-pressed="false"
+              ></button>
+              <button
+                data-theme="blue"
+                aria-label="Periwinkle"
+                title="Periwinkle"
+                aria-pressed="false"
+              ></button>
+              <button data-theme="dark" aria-label="Ink" title="Ink" aria-pressed="false"></button>
+              <button
+                class="reset"
+                id="reset"
+                aria-label="Reset playground"
+                title="Reset playground"
+              >
+                <svg><use href="#reset-icon" /></svg>
+              </button>
+            </div>
+          </div>
+          <div class="controls">
+            <div class="styles" role="group" aria-label="Font style">
+              <button data-style="regular" aria-pressed="true">Regular</button>
+              <button data-style="italic" aria-pressed="false">Italic</button>
+              <button data-style="compare" aria-pressed="false">Compare</button>
+            </div>
+            <div class="range">
+              <label for="size">Size</label>
+              <output id="sizeValue" for="size">92 px</output>
+              <input id="size" type="range" min="16" max="220" value="92" />
+            </div>
+            <div class="range">
+              <label for="space">Spacing</label>
+              <output id="spaceValue" for="space">0 em</output>
+              <input id="space" type="range" min="-0.04" max="0.2" step="0.005" value="0" />
+            </div>
+            <div class="range">
+              <label for="height">Line height</label>
+              <output id="heightValue" for="height">1.15</output>
+              <input id="height" type="range" min="0.85" max="2" step="0.05" value="1.15" />
+            </div>
+            <div class="align" role="group" aria-label="Text alignment">
+              <button
+                title="Align left"
+                aria-label="Align left"
+                data-align="left"
+                aria-pressed="false"
+              >
+                <svg><use href="#left" /></svg>
+              </button>
+              <button title="Center" aria-label="Center" data-align="center" aria-pressed="true">
+                <svg><use href="#center" /></svg>
+              </button>
+              <button
+                title="Align right"
+                aria-label="Align right"
+                data-align="right"
+                aria-pressed="false"
+              >
+                <svg><use href="#right" /></svg>
+              </button>
+            </div>
+          </div>
+          <div class="editor">
+            <!-- prettier-ignore -->
+            <textarea id="text" aria-label="Type your sample in Nin" autocomplete="off" spellcheck="false" rows="2" maxlength="440" placeholder="Type your words here">Երևան, իմ սիրուն քաղաք։
+Yerevan, my beautiful city.</textarea>
+            <div class="second" id="comparison" hidden aria-hidden="true"></div>
+          </div>
+          <div id="warning" role="status" hidden></div>
+          <div class="actions">
+            <button id="edit">
+              <svg><use href="#pencil" /></svg>Edit text
+            </button>
+            <button id="shuffle">
+              <svg><use href="#mix" /></svg>New sample
+            </button>
+            <button id="css">
+              <svg><use href="#copy" /></svg>Copy CSS
+            </button>
+            <button id="share">
+              <svg><use href="#link" /></svg>Copy link
+            </button>
+          </div>
+        </div>
+      </section>
+      <section id="glyphs" class="shell">
+        <div class="section-head">
+          <h2>Glyphs</h2>
+          <div class="scripts" role="group" aria-label="Glyph group">
+            <button data-script="armenian" aria-pressed="true">Armenian</button>
+            <button data-script="latin" aria-pressed="false">Latin</button>
+            <button data-script="symbols" aria-pressed="false">Numbers &amp; symbols</button>
+          </div>
+        </div>
+        <div class="atlas">
+          <div class="sheet">
+            <div class="tools">
+              <div role="group" aria-label="Glyph style">
+                <button data-face="0" aria-pressed="true">Regular</button
+                ><button data-face="1" aria-pressed="false">Italic</button>
+              </div>
+              <button id="outline" aria-pressed="false">
+                <svg viewBox="0 0 24 24">
+                  <path d="M3 18Q6 5 19 5M3 16V5h14" />
+                  <rect x="1" y="16" width="4" height="4" />
+                  <rect x="17" y="3" width="4" height="4" />
+                  <circle cx="3" cy="5" r="2" /></svg
+                >Outline
+              </button>
+            </div>
+            <div id="drawing" aria-hidden="true"><span>Ն</span></div>
+            <div class="glyph-caption">
+              <div><span id="glyphName"></span><small id="code"></small></div>
+              <button id="copyGlyph">
+                <svg><use href="#copy" /></svg>Copy
+              </button>
+            </div>
+          </div>
+          <div id="map" role="group" aria-label="Select a character"></div>
+        </div>
+      </section>
+      <section id="about" class="shell">
+        <h2>About Nin</h2>
+        <div class="story">
+          <p>Nin brings Armenian and Latin together in a <em>display serif.</em></p>
+          <p>
+            The Armenian letters were drawn to sit beside the Latin forms of
+            <a href="https://github.com/Instrument/instrument-serif">Instrument Serif</a>. Try a
+            headline in Regular, then switch to Italic to see how the strokes join and turn.
+          </p>
+          <p>
+            Use Nin in personal and commercial work under the
+            <a href="/OFL.txt">SIL Open Font License 1.1</a>. The download includes both styles,
+            desktop fonts, webfonts, CSS and an offline tester.
+          </p>
+          <div class="resources">
+            <a class="download" href="{{ZIP}}"
+              >Download Nin<svg><use href="#down" /></svg></a
+            ><a href="https://github.com/b4rb13/nin#desktop"
+              >Installation guide<svg><use href="#out" /></svg
+            ></a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="shell">
+        <a class="wordmark" href="#specimen" aria-label="Back to top"
+          >Nin<svg><use href="#star" /></svg></a
+        ><a href="https://github.com/b4rb13/nin"
+          >GitHub<svg><use href="#out" /></svg></a
+        ><a href="https://github.com/b4rb13/nin/issues"
+          >Give feedback<svg><use href="#out" /></svg></a
+        ><span>v{{VERSION}}</span>
+      </div>
+    </footer>
+    <div class="toast" role="status" aria-live="polite"></div>
+    <dialog aria-labelledby="copyTitle">
+      <h3 id="copyTitle">Select and copy</h3>
+      <textarea aria-labelledby="copyTitle" readonly></textarea>
+      <form method="dialog"><button>Done</button></form>
+    </dialog>
+  </body>
+</html>

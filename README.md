@@ -4,7 +4,7 @@
 
 Nin is an open source display serif for Armenian and Latin. Its Armenian letters were drawn to sit alongside the Latin forms of [Instrument Serif](https://github.com/Instrument/instrument-serif). Both scripts share a baseline, a narrow silhouette and a 13° italic.
 
-**[Download Nin 0.1.0](https://github.com/b4rb13/nin/releases/download/v0.1.0/Nin-0.1.0.zip)** · [All releases](https://github.com/b4rb13/nin/releases) · [Report a letter or spacing issue](https://github.com/b4rb13/nin/issues)
+**[Try Nin online](https://nin-type.vercel.app/)** · **[Download Nin 0.1.0](https://github.com/b4rb13/nin/releases/download/v0.1.0/Nin-0.1.0.zip)** · [All releases](https://github.com/b4rb13/nin/releases) · [Report a letter or spacing issue](https://github.com/b4rb13/nin/issues)
 
 Unzip the download and open `specimen.html` to type your own words offline. No installation is needed for the preview.
 

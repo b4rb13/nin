@@ -1,0 +1,274 @@
+import { initGlyphs } from './glyphs.js'
+
+const el = (selector) => document.querySelector(selector)
+const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+const specimen = el('.showcase')
+const armenian = el('#armenian')
+const latin = el('#latin')
+const flower = el('#turn')
+const titles = [
+  ['Նին', 'Nin'],
+  ['Լույս', 'Light'],
+  ['Երևան', 'Yerevan'],
+  ['Գարուն', 'Spring'],
+  ['Երազ', 'Dream'],
+]
+let page = 0
+
+// Two overlapping sets of fine, engraved petals around the same centre.
+const lace = el('#lace')
+for (const [count, radius, spread, rotation] of [
+  [12, 146, 49, 0],
+  [12, 105, 35, 15],
+]) {
+  for (let i = 0; i < count; i++) {
+    const g = document.createElementNS(lace.namespaceURI, 'g')
+    g.setAttribute('transform', `rotate(${rotation + (i * 360) / count})`)
+    for (let layer = 0; layer < 7; layer++) {
+      const petal = document.createElementNS(lace.namespaceURI, 'path')
+      const r = radius - layer * 4.4
+      const w = spread - layer * 3.5
+      petal.setAttribute(
+        'd',
+        `M0 -25 C${-w * 1.45} ${-r * 0.67} ${-w * 0.7} ${-r} 0 ${-r} C${w * 0.7} ${-r} ${w * 1.45} ${-r * 0.67} 0 -25Z`,
+      )
+      g.append(petal)
+    }
+    lace.append(g)
+  }
+}
+
+function fitTitle() {
+  const width = specimen.clientWidth
+  const margin = width * 0.1
+  const gap = parseFloat(getComputedStyle(specimen).columnGap)
+  const available = width - margin - flower.offsetWidth - gap * 2
+  // Measure the actual letter spacing and kerning of each pair at a fixed em.
+  specimen.style.fontSize = '100px'
+  const units = (armenian.offsetWidth + latin.offsetWidth) / 100
+  const size = Math.min(available / units, width * 0.245, 420)
+  specimen.style.fontSize = size + 'px'
+}
+
+function showPage(step) {
+  page = (page + step + titles.length) % titles.length
+  ;[armenian.textContent, latin.textContent] = titles[page]
+  el('#page').firstChild.nodeValue = String(page + 1).padStart(2, '0') + ' '
+  fitTitle()
+  if (reduced.matches) return
+  const ease = 'cubic-bezier(.18,.8,.18,1)'
+  for (const [i, word] of [armenian, latin].entries()) {
+    word.getAnimations().forEach((animation) => animation.cancel())
+    word.animate(
+      [
+        {
+          transform: `translateY(${(i ? -1 : 1) * (step || 1) * 0.09}em)`,
+          clipPath: 'inset(50% -30%)',
+        },
+        { transform: 'none', clipPath: 'inset(-30%)' },
+      ],
+      { duration: 540, delay: i * 55, fill: 'backwards', easing: ease },
+    )
+  }
+  lace.animate([{ rotate: '0deg' }, { rotate: `${(step || 1) * 90}deg` }], {
+    duration: 780,
+    easing: ease,
+  })
+}
+el('#previous').onclick = () => showPage(-1)
+el('#next').onclick = () => showPage(1)
+flower.onclick = () => {
+  const swapped = specimen.classList.toggle('swapped')
+  flower.setAttribute('aria-pressed', swapped)
+  showPage(0)
+}
+let coverWidth
+new ResizeObserver(([entry]) => {
+  if (coverWidth === entry.contentRect.width) return
+  coverWidth = entry.contentRect.width
+  fitTitle()
+}).observe(specimen)
+fitTitle()
+
+const playground = el('#playground')
+const editor = el('.editor')
+const text = el('#text')
+const second = el('#comparison')
+const samples = [
+  text.defaultValue,
+  'Լույս ու ստվեր\nLight and shadow',
+  'Գարնան առաջին օրը\nThe first day of spring',
+  'Արևը լեռների հետևում է։\nThe sun is behind the hills.',
+  'Նամակներ Երևանից\nLetters from Yerevan',
+]
+let sample = 0
+let letters
+let autoSize = true
+const fields = ['style', 'align', 'theme']
+const defaults = { style: 'regular', align: 'center', theme: 'paper' }
+const ranges = { size: ' px', space: ' em', height: '' }
+const settings = { ...defaults }
+function resizeText() {
+  text.style.height = '0'
+  text.style.height = text.scrollHeight + 1 + 'px'
+}
+function syncText() {
+  second.textContent = text.value
+  resizeText()
+  if (!letters) return
+  const missing = [
+    ...new Set(
+      [...text.value.normalize('NFC')].filter(
+        (ch) => !(ch in letters) && !/[\s\u0300\u0301\u0303\u0304\u0308]/u.test(ch),
+      ),
+    ),
+  ]
+  const warning = el('#warning')
+  warning.hidden = !missing.length
+  warning.textContent = missing.length
+    ? 'Outside Nin’s character set: ' + missing.slice(0, 20).join(' ')
+    : ''
+}
+function setField(key, value) {
+  const group = [...playground.querySelectorAll(`button[data-${key}]`)]
+  if (!group.some((b) => b.dataset[key] === value)) value = defaults[key]
+  for (const b of group) b.setAttribute('aria-pressed', b.dataset[key] === value)
+  settings[key] = value
+  playground.className = 'theme-' + settings.theme
+  editor.dataset.style = settings.style
+  editor.style.textAlign = settings.align
+  second.hidden = settings.style !== 'compare'
+  syncText()
+}
+function setRange(key, value) {
+  const input = el('#' + key)
+  input.value = value
+  const { min, max, valueAsNumber } = input
+  input.style.setProperty('--fill', ((valueAsNumber - min) / (max - min)) * 100 + '%')
+  el('#' + key + 'Value').value = input.value + ranges[key]
+  editor.style.setProperty('--' + key, input.value + ranges[key].trim())
+  resizeText()
+}
+function defaultSize() {
+  return Math.min(160, Math.max(23, Math.floor(editor.clientWidth / 11.2)))
+}
+function restore(params = new URLSearchParams()) {
+  autoSize = !params.has('size')
+  text.value = (params.get('text') ?? samples[0]).slice(0, text.maxLength)
+  for (const key of fields) setField(key, params.get(key))
+  for (const key of Object.keys(ranges)) {
+    const fallback = key === 'size' ? defaultSize() : el('#' + key).defaultValue
+    setRange(key, params.get(key) || fallback)
+  }
+  sample = Math.max(0, samples.indexOf(text.value))
+  syncText()
+}
+
+for (const key of fields) {
+  for (const b of playground.querySelectorAll(`button[data-${key}]`)) {
+    b.onclick = () => setField(key, b.dataset[key])
+  }
+}
+for (const key of Object.keys(ranges)) {
+  el('#' + key).oninput = (e) => {
+    if (key === 'size') autoSize = false
+    setRange(key, e.target.value)
+  }
+}
+text.oninput = syncText
+el('#edit').onclick = () => {
+  text.focus()
+  text.select()
+}
+el('#shuffle').onclick = () => {
+  sample = (sample + 1) % samples.length
+  text.value = samples[sample]
+  syncText()
+}
+el('#reset').onclick = () => {
+  restore()
+  history.replaceState(null, '', location.pathname + '#playground')
+  notify('Playground reset')
+}
+let timer
+function notify(message) {
+  const toast = el('.toast')
+  toast.textContent = message
+  toast.classList.add('visible')
+  clearTimeout(timer)
+  timer = setTimeout(() => toast.classList.remove('visible'), 2100)
+}
+async function copy(value, message) {
+  try {
+    await navigator.clipboard.writeText(value)
+    notify(message)
+  } catch {
+    const dialog = el('dialog')
+    const input = dialog.querySelector('textarea')
+    input.value = value
+    dialog.showModal()
+    input.focus()
+    input.select()
+  }
+}
+el('#css').onclick = () => {
+  const style = settings.style === 'italic' ? 'italic' : 'normal'
+  const body = `/* Load fonts/nin.css from the Nin download first. */
+.nin {
+  font-family: "Nin", serif;
+  font-weight: 400;
+  font-style: ${style};
+  font-size: ${el('#size').value}px;
+  letter-spacing: ${el('#space').value}em;
+  line-height: ${el('#height').value};
+  text-align: ${settings.align};
+}`
+  copy(
+    body + (settings.style === 'compare' ? '\n.nin.italic { font-style: italic; }' : ''),
+    'CSS copied',
+  )
+}
+el('#share').onclick = () => {
+  const params = new URLSearchParams({ ...settings, text: text.value })
+  for (const key of Object.keys(ranges)) {
+    if (key !== 'size' || !autoSize) params.set(key, el('#' + key).value)
+  }
+  copy(location.origin + location.pathname + '#playground?' + params, 'Preview link copied')
+}
+const prefix = '#playground?'
+function openShared() {
+  if (!location.hash.startsWith(prefix)) return
+  restore(new URLSearchParams(location.hash.slice(prefix.length)))
+  playground.scrollIntoView({ behavior: 'instant' })
+}
+restore()
+openShared()
+window.addEventListener('hashchange', openShared)
+let lastWidth
+new ResizeObserver(([entry]) => {
+  if (lastWidth === entry.contentRect.width) return
+  lastWidth = entry.contentRect.width
+  if (autoSize) setRange('size', defaultSize())
+  else resizeText()
+}).observe(editor)
+document.fonts.ready.then(() => {
+  fitTitle()
+  resizeText()
+})
+
+async function loadGlyphs() {
+  try {
+    const res = await fetch('/outlines.json')
+    if (!res.ok) throw Error('Font outlines unavailable')
+    letters = (await res.json()).letters
+    initGlyphs(letters, copy)
+    syncText()
+  } catch (error) {
+    console.error(error)
+    const retry = document.createElement('button')
+    retry.textContent = 'Reload glyphs'
+    retry.onclick = loadGlyphs
+    el('#map').replaceChildren(retry)
+  }
+}
+loadGlyphs()
