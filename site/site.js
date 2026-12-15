@@ -92,6 +92,7 @@ fitTitle()
 
 const playground = el('#playground')
 const editor = el('.editor')
+const primary = el('.primary')
 const text = el('#text')
 const comparisons = [...editor.querySelectorAll('.second')]
 const picker = el('#stylePicker')
@@ -112,8 +113,34 @@ let letters
 let autoSize = true
 const fields = ['style', 'align', 'theme']
 const defaults = { style: 'regular', align: 'center', theme: 'paper' }
-const ranges = { size: ' px', space: ' em', height: '' }
+const ranges = { weight: '', other: '', size: ' px', space: ' em', height: '' }
 const settings = { ...defaults }
+const weight = el('#weight')
+const other = el('#other')
+const names = { 400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bold' }
+
+function weightLabels() {
+  for (const item of editor.children) {
+    const value = item.classList.contains('other') ? other.value : weight.value
+    const style = item.classList.contains('italic') ? 'Italic' : 'Upright'
+    item.dataset.label = `${style} · ${value}`
+  }
+}
+
+for (const slider of [weight, other]) {
+  const presets = document.createElement('div')
+  presets.className = 'presets'
+  for (const [value, name] of Object.entries(names)) {
+    const b = document.createElement('button')
+    b.textContent = name
+    b.title = `${name} · ${value}`
+    b.dataset.weight = value
+    b.style.fontWeight = value
+    b.onclick = () => setRange(slider.id, value)
+    presets.append(b)
+  }
+  slider.after(presets)
+}
 function resizeText() {
   text.style.height = '0'
   text.style.height = text.scrollHeight + 1 + 'px'
@@ -139,12 +166,22 @@ function setField(key, value) {
   const group = [...playground.querySelectorAll(`button[data-${key}]`)]
   if (!group.some((b) => b.dataset[key] === value)) value = defaults[key]
   for (const b of group) b.setAttribute('aria-pressed', b.dataset[key] === value)
+  if (
+    key === 'style' &&
+    value === 'compare' &&
+    settings.style !== value &&
+    weight.value === other.value
+  ) {
+    setRange('other', weight.valueAsNumber > 550 ? 400 : 700)
+  }
   settings[key] = value
   playground.className = 'theme-' + settings.theme
   editor.dataset.style = settings.style
   editor.style.textAlign = settings.align
   picker.value = settings.style
+  el('#alternative').hidden = settings.style !== 'compare'
   for (const sample of comparisons) sample.hidden = settings.style !== 'compare'
+  if (key === 'style' && autoSize) setRange('size', defaultSize())
   syncText()
 }
 function setRange(key, value) {
@@ -154,12 +191,25 @@ function setRange(key, value) {
   input.style.setProperty('--fill', ((valueAsNumber - min) / (max - min)) * 100 + '%')
   el('#' + key + 'Value').value = input.value + ranges[key]
   editor.style.setProperty('--' + key, input.value + ranges[key].trim())
+  if (input === weight || input === other) {
+    const name = names[input.value]
+    input.setAttribute('aria-valuetext', name ? `${name}, ${input.value}` : input.value)
+    for (const b of input.parentElement.querySelectorAll('button')) {
+      b.setAttribute('aria-pressed', b.dataset.weight === input.value)
+    }
+    weightLabels()
+  }
   resizeText()
 }
 function defaultSize() {
-  return Math.min(160, Math.max(23, Math.floor(editor.clientWidth / 11.2)))
+  return Math.min(160, Math.max(23, Math.floor(primary.clientWidth / 11.2)))
 }
 function restore(params = new URLSearchParams()) {
+  // Preview links shared before the weight slider used four style IDs.
+  if (['bold', 'bold-italic'].includes(params.get('style'))) {
+    params.set('style', params.get('style') === 'bold' ? 'regular' : 'italic')
+    params.set('weight', '700')
+  }
   autoSize = !params.has('size')
   text.value = (params.get('text') ?? samples[0]).slice(0, text.maxLength)
   for (const key of fields) setField(key, params.get(key))
@@ -219,26 +269,26 @@ async function copy(value, message) {
   }
 }
 el('#css').onclick = () => {
-  const style = settings.style.endsWith('italic') ? 'italic' : 'normal'
-  const weight = settings.style.startsWith('bold') ? 700 : 400
-  const body = `/* Load fonts/nin.css from the Nin download first. */
+  const style = settings.style === 'italic' ? 'italic' : 'normal'
+  const body = `/* Load fonts/nin-variable.css from the Nin download first. */
 .nin {
-  font-family: "Nin", serif;
-  font-weight: ${weight};
+  font-family: "Nin Variable", serif;
+  font-weight: ${weight.value};
   font-style: ${style};
   font-size: ${el('#size').value}px;
   letter-spacing: ${el('#space').value}em;
   line-height: ${el('#height').value};
   text-align: ${settings.align};
 }`
-  copy(
-    body + (settings.style === 'compare' ? '\n.nin.italic { font-style: italic; }\n.nin.bold { font-weight: 700; }\n.nin.bold-italic { font-weight: 700; font-style: italic; }' : ''),
-    'CSS copied',
-  )
+  const compare = `
+.nin.italic { font-style: italic; }
+.nin.other { font-weight: ${other.value}; }`
+  copy(body + (settings.style === 'compare' ? compare : ''), 'CSS copied')
 }
 el('#share').onclick = () => {
   const params = new URLSearchParams({ ...settings, text: text.value })
   for (const key of Object.keys(ranges)) {
+    if (key === 'other' && settings.style !== 'compare') continue
     if (key !== 'size' || !autoSize) params.set(key, el('#' + key).value)
   }
   copy(location.origin + location.pathname + '#playground?' + params, 'Preview link copied')
@@ -258,7 +308,7 @@ new ResizeObserver(([entry]) => {
   lastWidth = entry.contentRect.width
   if (autoSize) setRange('size', defaultSize())
   else resizeText()
-}).observe(editor)
+}).observe(primary)
 document.fonts.ready.then(() => {
   fitTitle()
   resizeText()

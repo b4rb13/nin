@@ -4,37 +4,42 @@
 
 Nin is an open source display serif for Armenian and Latin. Its Armenian letters were drawn to sit alongside the Latin forms of [Instrument Serif](https://github.com/Instrument/instrument-serif). Both scripts share a baseline, a narrow silhouette and a 13° italic.
 
-**[Try Nin online](https://nin-type.vercel.app/)** · **[Download Nin 0.2.0](https://github.com/b4rb13/nin/releases/download/v0.2.0/Nin-0.2.0.zip)** · [All releases](https://github.com/b4rb13/nin/releases) · [Report a letter or spacing issue](https://github.com/b4rb13/nin/issues)
+**[Try Nin online](https://nin-type.vercel.app/)** · **[Download Nin 0.3.0](https://github.com/b4rb13/nin/releases/download/v0.3.0/Nin-0.3.0.zip)** · [All releases](https://github.com/b4rb13/nin/releases) · [Report a letter or spacing issue](https://github.com/b4rb13/nin/issues)
 
-Unzip the download and open `specimen.html` to type your own words offline. No installation is needed for the preview.
+**Nin Variable** lets you choose any weight from 400 to 700 in upright and italic. The named weights are Regular (400), Medium (500), SemiBold (600) and Bold (700). In the playground, choose **Compare** to see two weights in both styles, then copy the CSS or a link to your sample.
 
-**Հայերեն** — [Ներբեռնեք Նին տառատեսակը](https://github.com/b4rb13/nin/releases/download/v0.2.0/Nin-0.2.0.zip) և բացեք սեղմված թղթապանակը։ Տառատեսակը փորձելու համար բացեք `specimen.html` ֆայլը։ Համակարգչում տեղադրելու համար ընտրեք `fonts` թղթապանակի չորս TTF ֆայլերը։
+The variable fonts are included from version 0.3.0. Unzip the download and open `specimen.html` to try the weight slider offline. No installation is needed for the preview.
+
+**Հայերեն** — [Ներբեռնեք Նին տառատեսակը](https://github.com/b4rb13/nin/releases/download/v0.3.0/Nin-0.3.0.zip) և բացեք սեղմված թղթապանակը։ Տառատեսակը փորձելու համար բացեք `specimen.html` ֆայլը։ Nin Variable տարբերակում կարող եք ընտրել տառերի թավության ցանկացած աստիճան՝ 400-ից մինչև 700, ինչպես ուղիղ, այնպես էլ շեղ տառերի համար։
 
 ## Desktop
 
-Install **Nin-Regular.ttf**, **Nin-Italic.ttf**, **Nin-Bold.ttf** and **Nin-BoldItalic.ttf** from the `fonts` folder.
+Choose the files for your apps in the `fonts` folder. The two families can be installed side by side.
+
+- **Nin Variable** — Install `Nin-Variable.ttf` and `Nin-VariableItalic.ttf`. Select **Nin Variable** in an app with variable font controls and adjust Weight.
+- **Nin** — For apps with standard Bold and Italic buttons, install `Nin-Regular.ttf`, `Nin-Italic.ttf`, `Nin-Bold.ttf` and `Nin-BoldItalic.ttf`.
 
 **Updating Nin?** Close apps that use Nin and replace any previously installed styles. On macOS, choose **Replace** if Font Book finds a duplicate. On Windows, you can [uninstall the old fonts](https://support.microsoft.com/en-us/windows/experience/personalization/manage-fonts-in-windows) before installing the new ones. Keep only one copy of each style active.
 
 - **macOS** — Open each TTF in [Font Book](https://support.apple.com/guide/font-book/install-and-validate-fonts-fntbk1000/mac) and select Install.
-- **Windows** — Select all four TTFs, right-click and choose [Install](https://support.microsoft.com/en-us/office/add-a-font-b7c5f17c-4426-4b53-967f-455339c564c1).
+- **Windows** — Select your TTFs, right-click and choose [Install](https://support.microsoft.com/en-us/office/add-a-font-b7c5f17c-4426-4b53-967f-455339c564c1).
 - **Linux** — Install the TTFs in your font manager, or copy them to `~/.local/share/fonts/` and run `fc-cache -f`.
 
-Reopen your desktop app and select **Nin** in the font menu. Use Bold, Italic or both to switch styles. For editable Word or Excel files, give collaborators the fonts too. For fixed layouts, export a PDF and check its embedded fonts.
+Reopen your desktop app after installation. For editable Word or Excel files, give collaborators the fonts too. For fixed layouts, export a PDF and check its embedded fonts.
 
 ## Web
 
-Copy `fonts/nin.css` and the four WOFF2 files into the same folder on your site. Include `OFL.txt` with your distribution.
+Copy `fonts/nin-variable.css`, `Nin-Variable.woff2` and `Nin-VariableItalic.woff2` into the same folder on your site. Include `OFL.txt` with your distribution.
 
 ```html
-<link rel="stylesheet" href="/fonts/nin.css">
+<link rel="stylesheet" href="/fonts/nin-variable.css">
 <h1 lang="hy">Մեր <em>սրահը</em></h1>
 ```
 
 ```css
 h1 {
-  font-family: "Nin", serif;
-  font-weight: 400;
+  font-family: "Nin Variable", serif;
+  font-weight: 537;
   font-size: clamp(48px, 8vw, 120px);
   line-height: 1.15;
   font-kerning: normal;
@@ -43,11 +48,11 @@ h1 {
 h1 strong { font-weight: 700; }
 ```
 
-Start with normal letter spacing. Check ascenders and descenders on adjacent lines. Nin is intended for headlines and large text.
+For the static styles, use `fonts/nin.css` with the four static WOFF2 files, `font-family: "Nin", serif` and weights 400 and 700. Start with normal letter spacing. Check ascenders and descenders on adjacent lines. Nin is intended for headlines and large text.
 
 ## Native apps
 
-Bundle the TTF files and `OFL.txt` with your app. The family name is `Nin`. Use these PostScript names and style settings.
+Bundle the TTF files and `OFL.txt` with your app. The variable family uses PostScript names `NinVariable-Regular` and `NinVariable-Italic` with a `wght` axis from 400 to 700. For the static family `Nin`, use these names and style settings.
 
 | Weight | Upright | Italic |
 | --- | --- | --- |

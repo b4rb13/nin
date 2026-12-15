@@ -36,7 +36,14 @@ for style in styles:
             start = last + 1
         entry.append([f["hmtx"][glyphname][0], contours])
 
-assert all(len(v) == len(styles) + 1 for v in out["letters"].values())
+for style in ("Variable", "VariableItalic"):
+    path = root / "fonts" / f"Nin-{style}.woff2"
+    out["hashes"][path.name] = sha256(path.read_bytes()).hexdigest()
+
+for name, regular, italic, bold, bold_italic in out["letters"].values():
+    # The inspector interpolates corresponding points between the masters.
+    for light, heavy in ((regular, bold), (italic, bold_italic)):
+        assert [c[2::3] for c in light[1]] == [c[2::3] for c in heavy[1]], name
 print(len(out["letters"]), "visible characters in", len(styles), "styles")
 (root / "site" / "outlines.json").write_text(
     json.dumps(out, ensure_ascii=False, separators=(",", ":")) + "\n"

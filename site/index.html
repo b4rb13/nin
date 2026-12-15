@@ -6,7 +6,7 @@
     <title>Nin — Armenian &amp; Latin Display Serif</title>
     <meta
       name="description"
-      content="Try Nin in Regular, Italic, Bold and Bold Italic. Set Armenian and Latin text, explore the outlines, and download the open source typeface."
+      content="Try Nin from Regular to Bold in upright and italic. Set Armenian and Latin text, explore the outlines, and download the open source variable font."
     />
     <meta name="theme-color" content="#77192c" />
     <meta property="og:title" content="Նին · Nin — Armenian &amp; Latin" />
@@ -17,10 +17,10 @@
     <meta property="og:image" content="https://nin-type.vercel.app/specimen.png" />
     <link rel="canonical" href="https://nin-type.vercel.app/" />
     <link rel="icon" href="/mark.svg" type="image/svg+xml" />
-    <link rel="preload" href="/fonts/Nin-Regular.woff2?v={{VERSION}}" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/Nin-Italic.woff2?v={{VERSION}}" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="/fonts/nin.css?v={{VERSION}}" />
-    <link rel="stylesheet" href="/site.css" />
+    <link rel="preload" href="/fonts/Nin-Variable.woff2?v={{VERSION}}" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Nin-VariableItalic.woff2?v={{VERSION}}" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/fonts/nin-variable.css?v={{VERSION}}" />
+    <link rel="stylesheet" href="/site.css?v={{VERSION}}" />
     <script type="module" src="/site.js?v={{VERSION}}"></script>
   </head>
   <body>
@@ -89,7 +89,7 @@
         </div>
         <div class="shell cover-bottom">
           <p>
-            <span>Armenian &amp; Latin</span><span class="dot"></span><span>Display serif</span>
+            <span>Armenian &amp; Latin</span><span class="dot"></span><span>Variable serif</span>
           </p>
           <div class="pages">
             <button id="previous" aria-label="Previous specimen">
@@ -137,10 +137,8 @@
           </div>
           <div class="controls">
             <div class="styles" role="group" aria-label="Font style">
-              <button data-style="regular" aria-pressed="true">Regular</button>
+              <button data-style="regular" aria-pressed="true">Upright</button>
               <button data-style="italic" aria-pressed="false">Italic</button>
-              <button data-style="bold" aria-pressed="false">Bold</button>
-              <button data-style="bold-italic" aria-pressed="false">Bold Italic</button>
               <button data-style="compare" aria-pressed="false">Compare</button>
             </div>
             <select id="stylePicker" aria-label="Font style"></select>
@@ -181,13 +179,27 @@
               </button>
             </div>
           </div>
+          <div class="weights">
+            <div class="axis">
+              <label for="weight">Weight</label>
+              <output id="weightValue" for="weight">400</output>
+              <input id="weight" type="range" min="400" max="700" value="400" />
+            </div>
+            <div class="axis" id="alternative" hidden>
+              <label for="other">Compare with</label>
+              <output id="otherValue" for="other">700</output>
+              <input id="other" type="range" min="400" max="700" value="700" />
+            </div>
+          </div>
           <div class="editor">
-            <!-- prettier-ignore -->
-            <textarea id="text" aria-label="Type your sample in Nin" autocomplete="off" spellcheck="false" rows="2" maxlength="440" placeholder="Type your words here">Երևան, իմ սիրուն քաղաք։
+            <div class="primary">
+              <!-- prettier-ignore -->
+              <textarea id="text" aria-label="Type your sample in Nin" autocomplete="off" spellcheck="false" rows="2" maxlength="440" placeholder="Type your words here">Երևան, իմ սիրուն քաղաք։
 Yerevan, my beautiful city.</textarea>
-            <div class="second" id="comparison" data-label="Italic" hidden aria-hidden="true"></div>
-            <div class="second" data-label="Bold" hidden aria-hidden="true"></div>
-            <div class="second" data-label="Bold Italic" hidden aria-hidden="true"></div>
+            </div>
+            <div class="second other" hidden aria-hidden="true"></div>
+            <div class="second italic" hidden aria-hidden="true"></div>
+            <div class="second other italic" hidden aria-hidden="true"></div>
           </div>
           <div id="warning" role="status" hidden></div>
           <div class="actions">
@@ -219,10 +231,8 @@ Yerevan, my beautiful city.</textarea>
           <div class="sheet">
             <div class="tools">
               <div role="group" aria-label="Glyph style">
-                <button data-face="0" aria-pressed="true">Regular</button
-                ><button data-face="1" aria-pressed="false">Italic</button
-                ><button data-face="2" aria-pressed="false">Bold</button
-                ><button data-face="3" aria-pressed="false">Bold Italic</button>
+                <button data-face="0" aria-pressed="true">Upright</button
+                ><button data-face="1" aria-pressed="false">Italic</button>
               </div>
               <button id="outline" aria-pressed="false" aria-label="Outline" title="Outline">
                 <svg viewBox="0 0 24 24">
@@ -232,6 +242,11 @@ Yerevan, my beautiful city.</textarea>
                   <circle cx="3" cy="5" r="2" /></svg
                 ><span>Outline</span>
               </button>
+            </div>
+            <div class="axis">
+              <label for="glyphWeight">Weight</label>
+              <output id="glyphWeightValue" for="glyphWeight">400</output>
+              <input id="glyphWeight" type="range" min="400" max="700" value="400" />
             </div>
             <div id="drawing" aria-hidden="true"><span>Ն</span></div>
             <div class="glyph-caption">
@@ -251,13 +266,13 @@ Yerevan, my beautiful city.</textarea>
           <p>
             The Armenian letters were drawn to sit beside the Latin forms of
             <a href="https://github.com/Instrument/instrument-serif">Instrument Serif</a>.
-            Version {{VERSION}} adds Bold and Bold Italic. Try
-            <span lang="hy">Թեթև քամի անտառում</span> in all four styles.
+            Try <span lang="hy">Թեթև քամի անտառում</span> at any weight from Regular (400)
+            to Bold (700), in upright or italic.
           </p>
           <p>
             Use Nin in personal and commercial work under the
-            <a href="/OFL.txt">SIL Open Font License 1.1</a>. The download includes all four styles,
-            desktop fonts, webfonts, CSS and an offline tester.
+            <a href="/OFL.txt">SIL Open Font License 1.1</a>. The download includes both variable
+            fonts and four static styles for desktop and web, plus CSS and an offline tester.
           </p>
           <div class="resources">
             <a class="download" href="{{ZIP}}"

@@ -1,5 +1,11 @@
 # Nin releases
 
+## 0.3.0
+
+- Added Nin Variable for desktop and web with a 400–700 weight axis in upright and italic. The four static styles remain available under the Nin family name.
+- Added weight sliders to the playground, glyph inspector and offline tester. Compare two weights in both scripts and copy the settings as CSS or a preview link.
+- Kept the outlines and advances at both endpoints. Adjusted spacing for 11 punctuation pairs in the variable family to prevent contact between the endpoints.
+
 ## 0.2.0
 
 - Added Nin Bold and Bold Italic for Armenian and Latin, with dedicated outlines, spacing and kerning. Both are weight 700 and link to Regular and Italic in the Nin family.

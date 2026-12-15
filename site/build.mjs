@@ -13,7 +13,7 @@ const html = (await readFile('site/index.html', 'utf8'))
 const { hashes } = JSON.parse(await readFile('site/outlines.json', 'utf8'))
 await mkdir('public/fonts', { recursive: true })
 if (local) await copyFile('dist/' + archive, 'public/' + archive)
-for (const style of ['Regular', 'Italic', 'Bold', 'BoldItalic']) {
+for (const style of ['Regular', 'Italic', 'Bold', 'BoldItalic', 'Variable', 'VariableItalic']) {
   const file = `Nin-${style}.woff2`
   const font = await readFile('fonts/' + file)
   if (createHash('sha256').update(font).digest('hex') !== hashes[file]) {
@@ -21,8 +21,10 @@ for (const style of ['Regular', 'Italic', 'Bold', 'BoldItalic']) {
   }
   await writeFile('public/fonts/' + file, font)
 }
-const css = await readFile('fonts/nin.css', 'utf8')
-await writeFile('public/fonts/nin.css', css.replaceAll('.woff2"', `.woff2?v=${version}"`))
+for (const file of ['nin.css', 'nin-variable.css']) {
+  const css = await readFile('fonts/' + file, 'utf8')
+  await writeFile('public/fonts/' + file, css.replaceAll('.woff2"', `.woff2?v=${version}"`))
+}
 for (const file of ['OFL.txt', 'specimen.png']) {
   await copyFile(file, 'public/' + file)
 }

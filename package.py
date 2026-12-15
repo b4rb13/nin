@@ -13,19 +13,19 @@ dist = root / "dist"
 dist.mkdir(exist_ok=True)
 bundle = dist / f"{name}.zip"
 files = [
-    "README.md", "OFL.txt", "CHANGELOG.md", "VERSION",
+    "README.md", "BUILD.md", "OFL.txt", "CHANGELOG.md", "VERSION",
     "specimen.html", "specimen.png", "fonts/nin.css",
     "fonts/Nin-Regular.ttf", "fonts/Nin-Italic.ttf",
     "fonts/Nin-Regular.woff2", "fonts/Nin-Italic.woff2",
     "fonts/Nin-Bold.ttf", "fonts/Nin-BoldItalic.ttf",
     "fonts/Nin-Bold.woff2", "fonts/Nin-BoldItalic.woff2",
+    "fonts/nin-variable.css",
+    "fonts/Nin-Variable.ttf", "fonts/Nin-VariableItalic.ttf",
+    "fonts/Nin-Variable.woff2", "fonts/Nin-VariableItalic.woff2",
 ]
 with ZipFile(bundle, "w", ZIP_DEFLATED) as archive:
     for filename in files:
         data = (root / filename).read_bytes()
-        if filename == "README.md":
-            url = f"https://github.com/b4rb13/nin/blob/v{version}/BUILD.md"
-            data = data.replace(b"(BUILD.md)", f"({url})".encode())
         entry = ZipInfo(name + "/" + filename)
         entry.create_system = 3
         entry.external_attr = 0o100644 << 16

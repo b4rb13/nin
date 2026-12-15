@@ -1,4 +1,4 @@
-"""Build Nin's four static faces from the editable UFOs and Latin subsets."""
+"""Build Nin's four static faces and two variable fonts from the editable masters."""
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -8,6 +8,7 @@ from fontTools.ttLib import TTFont
 from fontTools.ufoLib import UFOReader
 
 from spacing import kern, bold_layout
+from variable import build_variable, remove_hints
 
 # Keep the original glyph IDs independent of an editor's display order.
 ARMENIAN_ORDER = (
@@ -72,14 +73,7 @@ def load_bold(font, path, style):
             font["hmtx"][n] = width, g.xMin
 
     # Instructions from the Latin 400 reference different points and stems.
-    for tag in ("fpgm", "prep", "cvt "):
-        if tag in font:
-            del font[tag]
-    maxp = font["maxp"]
-    maxp.maxZones = 1
-    maxp.maxTwilightPoints = maxp.maxStorage = maxp.maxFunctionDefs = 0
-    maxp.maxInstructionDefs = maxp.maxStackElements = maxp.maxSizeOfInstructions = 0
-    font["head"].flags &= ~0x1C
+    remove_hints(font)
     font["head"].macStyle |= 1
     os2 = font["OS/2"]
     os2.usWeightClass = 700
@@ -150,3 +144,5 @@ if __name__ == "__main__":
     for bold in (False, True):
         for italic in (False, True):
             build(italic, bold)
+    for italic in (False, True):
+        build_variable(OUT, italic)

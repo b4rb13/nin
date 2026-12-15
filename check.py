@@ -1,10 +1,13 @@
-"""Validate the actual output outlines and encoded layout of all four faces."""
+"""Validate outlines and spacing in the static and variable desktop and web fonts."""
 
 from pathlib import Path
 from itertools import product
 import pathops
 from fontTools.ttLib import TTFont
 from fontTools.pens.recordingPen import RecordingPen
+from fontTools.varLib.instancer import instantiateVariableFont
+
+from variable import CLEARANCE, kerning
 
 root = Path(__file__).parent
 expected = {
@@ -21,6 +24,23 @@ def outline(f, n):
     p = RecordingPen()
     f.getGlyphSet()[n].draw(p)
     return p.value
+
+
+def collisions(font, paths, kern, pairs):
+    cm = font.getBestCmap()
+    result = []
+    for a, b in pairs:
+        g1, g2 = cm[ord(a)], cm[ord(b)]
+        dx = font["hmtx"][g1][0] + kern.get((g1, g2), 0)
+        left, right = paths[a], paths[b]
+        if left.bounds[2] < right.bounds[0] + dx:
+            continue
+        overlap = pathops.op(
+            left, right.transform(translateX=dx), pathops.PathOp.INTERSECTION
+        )
+        if overlap.area > 1:
+            result.append((a + b, round(overlap.area)))
+    return result
 
 
 def spacing(font):
@@ -123,18 +143,7 @@ for style in ["Regular", "Italic", "Bold", "Bold Italic"]:
             paths[chr(code)] = p
             if not desktop["glyf"][n].isComposite():
                 assert abs(pathops.simplify(p).area - p.area) < 1, (style, chr(code))
-    collisions = []
-    for a, b in product(paths, repeat=2):
-        g1, g2 = cm[ord(a)], cm[ord(b)]
-        dx = desktop["hmtx"][g1][0] + kern.get((g1, g2), 0)
-        left, right = paths[a], paths[b]
-        if left.bounds[2] < right.bounds[0] + dx:
-            continue
-        overlap = pathops.op(
-            left, right.transform(translateX=dx), pathops.PathOp.INTERSECTION
-        )
-        if overlap.area > 1:
-            collisions.append((a + b, round(overlap.area)))
+    overlaps = collisions(desktop, paths, kern, product(paths, repeat=2))
     print(
         style,
         len(expected),
@@ -143,8 +152,75 @@ for style in ["Regular", "Italic", "Bold", "Bold Italic"]:
         "pairs adjusted,",
         len(paths) ** 2,
         "pairs checked,",
-        len(collisions),
+        len(overlaps),
         "collisions",
-        collisions[:30],
+        overlaps[:30],
     )
-    assert not collisions
+    assert not overlaps
+
+
+def check_variable(light_style, heavy_style, stem):
+    light, heavy = [TTFont(root / "fonts" / f"Nin-{s}.ttf") for s in (light_style, heavy_style)]
+    cm = light.getBestCmap()
+    desktop, web = [TTFont(root / "fonts" / f"Nin-{stem}.{ext}") for ext in ("ttf", "woff2")]
+    for tag in ("fvar", "STAT", "gvar", "HVAR", "GPOS", "GDEF", "GSUB"):
+        assert desktop.getTableData(tag) == web.getTableData(tag), (stem, tag)
+    for font in (desktop, web):
+        axis, = font["fvar"].axes
+        assert (axis.axisTag, axis.minValue, axis.defaultValue, axis.maxValue) == ("wght", 400, 400, 700)
+        names = font["name"].getDebugName
+        assert names(1) == names(16) == "Nin Variable"
+        assert names(6) == "NinVariable-" + light_style
+        assert names(5) == light["name"].getDebugName(5)
+        assert bool(font["OS/2"].fsSelection & 1) == (light_style == "Italic")
+        assert font.getBestCmap() == cm
+        assert font.getGlyphOrder() == light.getGlyphOrder() == heavy.getGlyphOrder()
+        instances = font["fvar"].instances
+        assert [i.coordinates["wght"] for i in instances] == [400, 500, 600, 700]
+        assert len({names(i.postscriptNameID) for i in instances}) == 4
+
+    start, end = kerning(light), kerning(heavy)
+    for pair, value in CLEARANCE[light_style].items():
+        start[tuple(cm[ord(ch)] for ch in pair)] = value
+    for weight, master, target in [(400, light, start), (700, heavy, end)]:
+        for font in (desktop, web):
+            instance = instantiateVariableFont(font, {"wght": weight})
+            assert instance["hmtx"].metrics == master["hmtx"].metrics
+            assert kerning(instance) == target
+            for glyph in master.getGlyphOrder():
+                assert outline(master, glyph) == outline(instance, glyph), (stem, weight, glyph)
+
+    letters = [chr(c) for c in sorted(expected)]
+    extra = CLEARANCE[light_style]
+    for weight in (425, 475, 500, 537, 550, 600, 675):
+        instance = instantiateVariableFont(desktop, {"wght": weight})
+        factor = (weight - 400) / 300
+        pairs = kerning(instance)
+        for p in start.keys() | end.keys():
+            value = start.get(p, 0) * (1 - factor) + end.get(p, 0) * factor
+            assert abs(pairs.get(p, 0) - value) <= 1, (weight, p)
+        paths = {}
+        gs = instance.getGlyphSet()
+        for ch in set(letters).union(*extra):
+            n = cm[ord(ch)]
+            p = paths[ch] = pathops.Path()
+            gs[n].draw(p.getPen(glyphSet=gs))
+            if ord(ch) in expected:
+                simple = pathops.simplify(p)
+                assert abs(simple.area - p.area) < 1, (stem, weight, ch)
+                assert len(list(simple.contours)) == len(list(p.contours)), (stem, weight, ch)
+        for ch in "բԹթտռՆինAVax":
+            n = cm[ord(ch)]
+            a, b, mid = [f["glyf"][n].coordinates for f in (light, heavy, instance)]
+            assert len(a) == len(b) == len(mid)
+            for first, last, actual in zip(a, b, mid):
+                for x, y, z in zip(first, last, actual):
+                    assert abs(x + (y - x) * factor - z) <= 1, (stem, weight, ch)
+        overlaps = collisions(instance, paths, pairs, product(letters, repeat=2))
+        overlaps += collisions(instance, paths, pairs, extra)
+        assert not overlaps, (stem, weight, overlaps[:10])
+    print(stem, "both masters matched, seven intermediate weights checked")
+
+
+check_variable("Regular", "Bold", "Variable")
+check_variable("Italic", "BoldItalic", "VariableItalic")

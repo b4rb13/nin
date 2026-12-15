@@ -3,7 +3,7 @@ import CoreText
 import Foundation
 
 let styles = ["Regular", "Italic", "Bold", "BoldItalic"]
-let urls = styles.map { URL(fileURLWithPath: "fonts/Nin-\($0).ttf") }
+let urls = (styles + ["Variable", "VariableItalic"]).map { URL(fileURLWithPath: "fonts/Nin-\($0).ttf") }
 for url in urls {
     var error: Unmanaged<CFError>?
     guard CTFontManagerRegisterFontsForURL(url as CFURL, .process, &error) else {
@@ -37,4 +37,28 @@ for style in styles {
     let shaped = CTLineCreateWithAttributedString(line)
     precondition(CTLineGetGlyphCount(shaped) > 0)
     print("\(postscript) registered and shaped Armenian and Latin text in Core Text.")
+}
+
+// Select a custom weight in each face, with the static family also loaded.
+let weightAxis = NSNumber(value: 0x77676874) // wght
+for face in ["Regular", "Italic"] {
+    let variable = CTFontCreateWithName("NinVariable-\(face)" as CFString, 80, nil)
+    precondition(CTFontCopyFamilyName(variable) as String == "Nin Variable")
+    precondition((CTFontCopyVariationAxes(variable) as? [NSDictionary])?.count == 1)
+    var widths = [Double]()
+    for weight in [400, 500, 537, 600, 700] {
+        let descriptor = CTFontDescriptorCreateCopyWithVariation(
+            CTFontCopyFontDescriptor(variable), weightAxis, CGFloat(weight))
+        let font = CTFontCreateWithFontDescriptor(descriptor, 80, nil)
+        let values = CTFontCopyVariation(font) as? [NSNumber: NSNumber]
+        precondition((values?[weightAxis]?.intValue ?? 400) == weight)
+        precondition(CTFontGetSymbolicTraits(font).contains(.traitItalic) == (face == "Italic"))
+        let sample = NSAttributedString(string: "Թեթև քամի անտառում · A light breeze", attributes: [
+            NSAttributedString.Key(kCTFontAttributeName as String): font
+        ])
+        let line = CTLineCreateWithAttributedString(sample)
+        widths.append(CTLineGetTypographicBounds(line, nil, nil, nil))
+    }
+    precondition(zip(widths, widths.dropFirst()).allSatisfy { $0 < $1 })
+    print("Nin Variable \(face) shaped text at five increasing weights in Core Text.")
 }

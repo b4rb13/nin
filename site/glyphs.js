@@ -19,6 +19,17 @@ function pointsFor(contour) {
   return points
 }
 
+// Nin uses a linear wght axis. Each contour has matching point order and
+// on-curve flags at both endpoints, verified when extracting the outlines.
+function interpolate([width, contours], [boldWidth, boldContours], weight) {
+  const t = (weight - 400) / 300
+  const mix = (a, b) => Math.round((a + (b - a) * t) * 100) / 100
+  return [
+    mix(width, boldWidth),
+    contours.map((points, i) => points.map((v, j) => mix(v, boldContours[i][j]))),
+  ]
+}
+
 function draw(container, [advance, contours], outlined) {
   let path = '',
     handles = '',
@@ -65,6 +76,7 @@ export function initGlyphs(letters, copy) {
   const groupButtons = [...document.querySelectorAll('[data-script]')]
   const faces = [...document.querySelectorAll('[data-face]')]
   const outline = get('#outline')
+  const weight = get('#glyphWeight')
   const groups = { armenian: [], latin: [], symbols: [] }
   for (const ch of Object.keys(letters).sort()) {
     const script = /[\u0530-\u058f]/u.test(ch)
@@ -79,7 +91,8 @@ export function initGlyphs(letters, copy) {
   let outlined = false
   function preview(ch) {
     const glyph = letters[ch]
-    draw(get('#drawing'), glyph[face + 1], outlined)
+    const drawing = interpolate(glyph[face + 1], glyph[face + 3], weight.valueAsNumber)
+    draw(get('#drawing'), drawing, outlined)
     get('#glyphName').textContent = glyph[0].toLowerCase()
     get('#code').textContent = 'U+' + ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')
   }
@@ -130,10 +143,15 @@ export function initGlyphs(letters, copy) {
     b.onclick = () => {
       face = Number(b.dataset.face)
       for (const option of faces) option.setAttribute('aria-pressed', option === b)
-      map.style.fontStyle = face % 2 ? 'italic' : 'normal'
-      map.style.fontWeight = face >= 2 ? '700' : '400'
+      map.style.fontStyle = face ? 'italic' : 'normal'
       preview(current.textContent)
     }
+  weight.oninput = () => {
+    weight.style.setProperty('--fill', (weight.valueAsNumber - 400) / 3 + '%')
+    get('#glyphWeightValue').value = weight.value
+    map.style.fontWeight = weight.value
+    preview(current.textContent)
+  }
   outline.onclick = () => {
     outlined = !outlined
     outline.setAttribute('aria-pressed', outlined)
@@ -141,4 +159,5 @@ export function initGlyphs(letters, copy) {
   }
   get('#copyGlyph').onclick = () => copy(current.textContent, 'Character copied')
   showGroup('armenian', 'Ն')
+  weight.oninput()
 }
