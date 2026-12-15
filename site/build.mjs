@@ -4,13 +4,16 @@ import { fileURLToPath } from 'node:url'
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)))
 const version = (await readFile('VERSION', 'utf8')).trim()
-const zip = `https://github.com/b4rb13/nin/releases/download/v${version}/Nin-${version}.zip`
+const archive = `Nin-${version}.zip`
+const local = process.argv.includes('--local')
+const zip = local ? '/' + archive : `https://github.com/b4rb13/nin/releases/download/v${version}/${archive}`
 const html = (await readFile('site/index.html', 'utf8'))
   .replaceAll('{{ZIP}}', zip)
   .replaceAll('{{VERSION}}', version)
 const { hashes } = JSON.parse(await readFile('site/outlines.json', 'utf8'))
 await mkdir('public/fonts', { recursive: true })
-for (const style of ['Regular', 'Italic']) {
+if (local) await copyFile('dist/' + archive, 'public/' + archive)
+for (const style of ['Regular', 'Italic', 'Bold', 'BoldItalic']) {
   const file = `Nin-${style}.woff2`
   const font = await readFile('fonts/' + file)
   if (createHash('sha256').update(font).digest('hex') !== hashes[file]) {

@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="bullet" format="2">
+  <advance width="363"/>
+  <unicode hex="2022"/>
+  <outline>
+    <contour>
+      <point x="182" y="276" type="qcurve" smooth="yes"/>
+      <point x="143" y="276"/>
+      <point x="88" y="332"/>
+      <point x="88" y="370" type="qcurve" smooth="yes"/>
+      <point x="88" y="409"/>
+      <point x="143" y="464"/>
+      <point x="182" y="464" type="qcurve" smooth="yes"/>
+      <point x="221" y="464"/>
+      <point x="276" y="409"/>
+      <point x="276" y="370" type="qcurve" smooth="yes"/>
+      <point x="276" y="332"/>
+      <point x="221" y="276"/>
+    </contour>
+  </outline>
+</glyph>

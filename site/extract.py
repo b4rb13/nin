@@ -12,7 +12,8 @@ from fontTools.ttLib import TTFont
 
 root = Path(__file__).resolve().parents[1]
 out = {"hashes": {}, "letters": {}}
-for style in ("Regular", "Italic"):
+styles = ("Regular", "Italic", "Bold", "BoldItalic")
+for style in styles:
     path = root / "fonts" / f"Nin-{style}.woff2"
     out["hashes"][path.name] = sha256(path.read_bytes()).hexdigest()
     f = TTFont(path)
@@ -35,8 +36,8 @@ for style in ("Regular", "Italic"):
             start = last + 1
         entry.append([f["hmtx"][glyphname][0], contours])
 
-assert all(len(v) == 3 for v in out["letters"].values())
-print(len(out["letters"]), "visible characters in both styles")
+assert all(len(v) == len(styles) + 1 for v in out["letters"].values())
+print(len(out["letters"]), "visible characters in", len(styles), "styles")
 (root / "site" / "outlines.json").write_text(
     json.dumps(out, ensure_ascii=False, separators=(",", ":")) + "\n"
 )

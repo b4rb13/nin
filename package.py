@@ -16,7 +16,9 @@ files = [
     "README.md", "OFL.txt", "CHANGELOG.md", "VERSION",
     "specimen.html", "specimen.png", "fonts/nin.css",
     "fonts/Nin-Regular.ttf", "fonts/Nin-Italic.ttf",
-    "fonts/Nin-Regular.woff2", "fonts/Nin-Italic.woff2"
+    "fonts/Nin-Regular.woff2", "fonts/Nin-Italic.woff2",
+    "fonts/Nin-Bold.ttf", "fonts/Nin-BoldItalic.ttf",
+    "fonts/Nin-Bold.woff2", "fonts/Nin-BoldItalic.woff2",
 ]
 with ZipFile(bundle, "w", ZIP_DEFLATED) as archive:
     for filename in files:

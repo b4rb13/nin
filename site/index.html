@@ -6,7 +6,7 @@
     <title>Nin — Armenian &amp; Latin Display Serif</title>
     <meta
       name="description"
-      content="Try Nin in Regular and Italic. Set your own Armenian and Latin text, explore the outlines, and download the open source typeface."
+      content="Try Nin in Regular, Italic, Bold and Bold Italic. Set Armenian and Latin text, explore the outlines, and download the open source typeface."
     />
     <meta name="theme-color" content="#77192c" />
     <meta property="og:title" content="Նին · Nin — Armenian &amp; Latin" />
@@ -139,8 +139,11 @@
             <div class="styles" role="group" aria-label="Font style">
               <button data-style="regular" aria-pressed="true">Regular</button>
               <button data-style="italic" aria-pressed="false">Italic</button>
+              <button data-style="bold" aria-pressed="false">Bold</button>
+              <button data-style="bold-italic" aria-pressed="false">Bold Italic</button>
               <button data-style="compare" aria-pressed="false">Compare</button>
             </div>
+            <select id="stylePicker" aria-label="Font style"></select>
             <div class="range">
               <label for="size">Size</label>
               <output id="sizeValue" for="size">92 px</output>
@@ -182,7 +185,9 @@
             <!-- prettier-ignore -->
             <textarea id="text" aria-label="Type your sample in Nin" autocomplete="off" spellcheck="false" rows="2" maxlength="440" placeholder="Type your words here">Երևան, իմ սիրուն քաղաք։
 Yerevan, my beautiful city.</textarea>
-            <div class="second" id="comparison" hidden aria-hidden="true"></div>
+            <div class="second" id="comparison" data-label="Italic" hidden aria-hidden="true"></div>
+            <div class="second" data-label="Bold" hidden aria-hidden="true"></div>
+            <div class="second" data-label="Bold Italic" hidden aria-hidden="true"></div>
           </div>
           <div id="warning" role="status" hidden></div>
           <div class="actions">
@@ -215,15 +220,17 @@ Yerevan, my beautiful city.</textarea>
             <div class="tools">
               <div role="group" aria-label="Glyph style">
                 <button data-face="0" aria-pressed="true">Regular</button
-                ><button data-face="1" aria-pressed="false">Italic</button>
+                ><button data-face="1" aria-pressed="false">Italic</button
+                ><button data-face="2" aria-pressed="false">Bold</button
+                ><button data-face="3" aria-pressed="false">Bold Italic</button>
               </div>
-              <button id="outline" aria-pressed="false">
+              <button id="outline" aria-pressed="false" aria-label="Outline" title="Outline">
                 <svg viewBox="0 0 24 24">
                   <path d="M3 18Q6 5 19 5M3 16V5h14" />
                   <rect x="1" y="16" width="4" height="4" />
                   <rect x="17" y="3" width="4" height="4" />
                   <circle cx="3" cy="5" r="2" /></svg
-                >Outline
+                ><span>Outline</span>
               </button>
             </div>
             <div id="drawing" aria-hidden="true"><span>Ն</span></div>
@@ -244,12 +251,12 @@ Yerevan, my beautiful city.</textarea>
           <p>
             The Armenian letters were drawn to sit beside the Latin forms of
             <a href="https://github.com/Instrument/instrument-serif">Instrument Serif</a>.
-            Version {{VERSION}} refines <span lang="hy">Թ թ տ ռ</span> in both styles.
-            Try <span lang="hy">առավոտ</span> to compare <span lang="hy">ռ</span> and <span lang="hy">ո</span>.
+            Version {{VERSION}} adds Bold and Bold Italic. Try
+            <span lang="hy">Թեթև քամի անտառում</span> in all four styles.
           </p>
           <p>
             Use Nin in personal and commercial work under the
-            <a href="/OFL.txt">SIL Open Font License 1.1</a>. The download includes both styles,
+            <a href="/OFL.txt">SIL Open Font License 1.1</a>. The download includes all four styles,
             desktop fonts, webfonts, CSS and an offline tester.
           </p>
           <div class="resources">

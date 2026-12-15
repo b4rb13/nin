@@ -12,3 +12,17 @@
   font-display: swap;
   src: url("./Nin-Italic.woff2") format("woff2");
 }
+@font-face {
+  font-family: "Nin";
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url("./Nin-Bold.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Nin";
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+  src: url("./Nin-BoldItalic.woff2") format("woff2");
+}

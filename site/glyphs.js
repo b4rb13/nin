@@ -130,7 +130,8 @@ export function initGlyphs(letters, copy) {
     b.onclick = () => {
       face = Number(b.dataset.face)
       for (const option of faces) option.setAttribute('aria-pressed', option === b)
-      map.style.fontStyle = face ? 'italic' : 'normal'
+      map.style.fontStyle = face % 2 ? 'italic' : 'normal'
+      map.style.fontWeight = face >= 2 ? '700' : '400'
       preview(current.textContent)
     }
   outline.onclick = () => {

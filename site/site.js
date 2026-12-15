@@ -93,7 +93,12 @@ fitTitle()
 const playground = el('#playground')
 const editor = el('.editor')
 const text = el('#text')
-const second = el('#comparison')
+const comparisons = [...editor.querySelectorAll('.second')]
+const picker = el('#stylePicker')
+for (const b of playground.querySelectorAll('button[data-style]')) {
+  picker.add(new Option(b.textContent, b.dataset.style))
+}
+picker.onchange = () => setField('style', picker.value)
 const samples = [
   text.defaultValue,
   'Թեթև քամի անտառում\nA light breeze in the forest',
@@ -114,7 +119,7 @@ function resizeText() {
   text.style.height = text.scrollHeight + 1 + 'px'
 }
 function syncText() {
-  second.textContent = text.value
+  for (const sample of comparisons) sample.textContent = text.value
   resizeText()
   if (!letters) return
   const missing = [
@@ -138,7 +143,8 @@ function setField(key, value) {
   playground.className = 'theme-' + settings.theme
   editor.dataset.style = settings.style
   editor.style.textAlign = settings.align
-  second.hidden = settings.style !== 'compare'
+  picker.value = settings.style
+  for (const sample of comparisons) sample.hidden = settings.style !== 'compare'
   syncText()
 }
 function setRange(key, value) {
@@ -213,11 +219,12 @@ async function copy(value, message) {
   }
 }
 el('#css').onclick = () => {
-  const style = settings.style === 'italic' ? 'italic' : 'normal'
+  const style = settings.style.endsWith('italic') ? 'italic' : 'normal'
+  const weight = settings.style.startsWith('bold') ? 700 : 400
   const body = `/* Load fonts/nin.css from the Nin download first. */
 .nin {
   font-family: "Nin", serif;
-  font-weight: 400;
+  font-weight: ${weight};
   font-style: ${style};
   font-size: ${el('#size').value}px;
   letter-spacing: ${el('#space').value}em;
@@ -225,7 +232,7 @@ el('#css').onclick = () => {
   text-align: ${settings.align};
 }`
   copy(
-    body + (settings.style === 'compare' ? '\n.nin.italic { font-style: italic; }' : ''),
+    body + (settings.style === 'compare' ? '\n.nin.italic { font-style: italic; }\n.nin.bold { font-weight: 700; }\n.nin.bold-italic { font-weight: 700; font-style: italic; }' : ''),
     'CSS copied',
   )
 }
@@ -256,6 +263,7 @@ document.fonts.ready.then(() => {
   fitTitle()
   resizeText()
 })
+document.fonts.addEventListener('loadingdone', resizeText)
 
 async function loadGlyphs() {
   try {

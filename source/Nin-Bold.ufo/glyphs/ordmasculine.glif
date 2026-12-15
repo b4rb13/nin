@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="ordmasculine" format="2">
+  <advance width="419"/>
+  <unicode hex="00BA"/>
+  <outline>
+    <contour>
+      <point x="209" y="364" type="qcurve" smooth="yes"/>
+      <point x="164" y="364"/>
+      <point x="87" y="414"/>
+      <point x="41" y="496"/>
+      <point x="41" y="547" type="qcurve" smooth="yes"/>
+      <point x="41" y="598"/>
+      <point x="88" y="679"/>
+      <point x="164" y="729"/>
+      <point x="209" y="729" type="qcurve" smooth="yes"/>
+      <point x="256" y="729"/>
+      <point x="332" y="679"/>
+      <point x="378" y="598"/>
+      <point x="378" y="547" type="qcurve" smooth="yes"/>
+      <point x="378" y="496"/>
+      <point x="332" y="414"/>
+      <point x="256" y="364"/>
+    </contour>
+    <contour>
+      <point x="210" y="395" type="qcurve" smooth="yes"/>
+      <point x="291" y="395"/>
+      <point x="291" y="547" type="qcurve" smooth="yes"/>
+      <point x="291" y="698"/>
+      <point x="210" y="698" type="qcurve" smooth="yes"/>
+      <point x="130" y="698"/>
+      <point x="130" y="547" type="qcurve" smooth="yes"/>
+      <point x="130" y="395"/>
+    </contour>
+  </outline>
+</glyph>

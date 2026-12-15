@@ -1,5 +1,11 @@
 # Nin releases
 
+## 0.2.0
+
+- Added Nin Bold and Bold Italic for Armenian and Latin, with dedicated outlines, spacing and kerning. Both are weight 700 and link to Regular and Italic in the Nin family.
+- Added two editable UFO masters, desktop and web fonts, four-style comparison in the playground, and a four-style offline tester.
+- Preserved the 0.1.2 drawings and spacing in Regular and Italic.
+
 ## 0.1.2
 
 - Opened up the loops and crossbar joins of Թ and թ in Regular and Italic.

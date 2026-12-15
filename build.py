@@ -1,4 +1,4 @@
-"""Build Nin from the Armenian UFO masters and the Instrument Serif Latin subsets."""
+"""Build Nin's four static faces from the editable UFOs and Latin subsets."""
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -7,7 +7,7 @@ from fontTools.pens.ttGlyphPen import TTGlyphPointPen
 from fontTools.ttLib import TTFont
 from fontTools.ufoLib import UFOReader
 
-from spacing import kern
+from spacing import kern, bold_layout
 
 # Keep the original glyph IDs independent of an editor's display order.
 ARMENIAN_ORDER = (
@@ -48,34 +48,80 @@ def read_master(path):
     return glyphs, kern
 
 
-def build(italic):
-    style = "Italic" if italic else "Regular"
+def load_bold(font, path, style):
+    # Both 700 masters include Latin, marks, ligatures and Armenian. Read all
+    # contours before resolving a composite, even when its base sorts later.
+    with UFOReader(path) as source:
+        info = SimpleNamespace()
+        source.readInfo(info)
+        assert (info.unitsPerEm, info.styleName, info.openTypeOS2WeightClass) == (1000, style, 700)
+        gs = source.getGlyphSet()
+        assert set(gs.keys()) == set(font.getGlyphOrder())
+        assert {code: n for n, codes in gs.getUnicodes().items() for code in codes} == font.getBestCmap()
+        widths = {}
+        for n in font.getGlyphOrder():
+            point_pen = TTGlyphPointPen(gs)
+            record = SimpleNamespace(width=0)
+            gs.readGlyph(n, record, Cu2QuPointPen(point_pen, 0.6))
+            font["glyf"][n] = point_pen.glyph()
+            widths[n] = round(record.width)
+        bold_layout(font, source.readKerning(), widths)
+        for n, width in widths.items():
+            g = font["glyf"][n]
+            g.recalcBounds(font["glyf"])
+            font["hmtx"][n] = width, g.xMin
+
+    # Instructions from the Latin 400 reference different points and stems.
+    for tag in ("fpgm", "prep", "cvt "):
+        if tag in font:
+            del font[tag]
+    maxp = font["maxp"]
+    maxp.maxZones = 1
+    maxp.maxTwilightPoints = maxp.maxStorage = maxp.maxFunctionDefs = 0
+    maxp.maxInstructionDefs = maxp.maxStackElements = maxp.maxSizeOfInstructions = 0
+    font["head"].flags &= ~0x1C
+    font["head"].macStyle |= 1
+    os2 = font["OS/2"]
+    os2.usWeightClass = 700
+    os2.fsSelection = (os2.fsSelection & ~0x40) | 0x20
+    os2.recalcAvgCharWidth(font)
+
+
+def build(italic, bold=False):
+    base = "Italic" if italic else "Regular"
+    style = ("Bold Italic" if italic else "Bold") if bold else base
+    psname = "Nin-" + style.replace(" ", "")
     filename = "italic" if italic else "normal"
     font = TTFont(
         ROOT / "source" / f"instrument-serif-latin-400-{filename}.woff2",
         recalcTimestamp=False,
     )
-    glyphs, kerning = read_master(ROOT / "source" / f"Nin-Armenian-{style}.ufo")
+    if not bold:
+        glyphs, kerning = read_master(ROOT / "source" / f"Nin-Armenian-{base}.ufo")
     order = font.getGlyphOrder().copy()
     for c in ARMENIAN_ORDER:
         assert not font.getBestCmap().get(ord(c))
         name = f"uni{ord(c):04X}"
-        width, g = glyphs[c]
-        g.recalcBounds(font["glyf"])
-        font["glyf"][name] = g
-        font["hmtx"][name] = width, g.xMin
+        if not bold:
+            width, g = glyphs[c]
+            g.recalcBounds(font["glyf"])
+            font["glyf"][name] = g
+            font["hmtx"][name] = width, g.xMin
         for table in font["cmap"].tables:
             if table.isUnicode():
                 table.cmap[ord(c)] = name
         order.append(name)
     font.setGlyphOrder(order)
-    kern(font, kerning)
+    if bold:
+        load_bold(font, ROOT / "source" / f"{psname}.ufo", style)
+    else:
+        kern(font, kerning)
     font["OS/2"].recalcUnicodeRanges(font)
     name = font["name"]
-    psname = "Nin-" + style
+    credit = "Armenian additions and bold adaptations" if bold else "Armenian additions"
     for k, v in {
         0: name.getDebugName(0)
-        + "; Armenian additions Copyright 2026 The Nin Project Authors (https://github.com/b4rb13/nin).",
+        + f"; {credit} Copyright 2026 The Nin Project Authors (https://github.com/b4rb13/nin).",
         1: "Nin",
         2: style,
         3: f"{FONT_VERSION};NONE;{psname}",
@@ -97,9 +143,10 @@ def build(italic):
     font.save(OUT / (psname + ".ttf"))
     font.flavor = "woff2"
     font.save(OUT / (psname + ".woff2"))
-    print(style, len(glyphs), "".join(sorted(glyphs)))
+    print(style, len(font.getGlyphOrder()), "glyphs")
 
 
 if __name__ == "__main__":
-    for italic in (False, True):
-        build(italic)
+    for bold in (False, True):
+        for italic in (False, True):
+            build(italic, bold)
