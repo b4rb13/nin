@@ -1,5 +1,11 @@
 # Nin releases
 
+## 0.4.0
+
+- Extended the variable weight range to 100–900 in upright and italic. New Thin and Black drawings anchor the range around the existing Regular and Bold masters.
+- Added Thin, ExtraLight, Light, ExtraBold and Black to the named variable weights. All nine weights are available as static desktop and web fonts in both styles.
+- Added an All weights view to the playground. Type a sample and click a style to adjust it on the slider. The glyph inspector and offline specimen cover the full range.
+
 ## 0.3.0
 
 - Added Nin Variable for desktop and web with a 400–700 weight axis in upright and italic. The four static styles remain available under the Nin family name.

@@ -1,0 +1,45 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="exclam" format="2">
+  <advance width="219"/>
+  <unicode hex="0021"/>
+  <outline>
+    <contour>
+      <point x="108" y="200" type="qcurve" smooth="yes"/>
+      <point x="98" y="200"/>
+      <point x="99" y="214" type="qcurve" smooth="yes"/>
+      <point x="102" y="261"/>
+      <point x="100" y="375"/>
+      <point x="98" y="489"/>
+      <point x="96" y="590"/>
+      <point x="94" y="662"/>
+      <point x="91" y="676" type="qcurve"/>
+      <point x="85" y="698"/>
+      <point x="95" y="719"/>
+      <point x="108" y="719" type="qcurve" smooth="yes"/>
+      <point x="121" y="719"/>
+      <point x="131" y="698"/>
+      <point x="126" y="676" type="qcurve" smooth="yes"/>
+      <point x="122" y="661"/>
+      <point x="120" y="590"/>
+      <point x="118" y="489"/>
+      <point x="116" y="375"/>
+      <point x="114" y="261"/>
+      <point x="117" y="214" type="qcurve"/>
+      <point x="119" y="200"/>
+    </contour>
+    <contour>
+      <point x="108" y="12" type="qcurve" smooth="yes"/>
+      <point x="97" y="12"/>
+      <point x="81" y="28"/>
+      <point x="81" y="39" type="qcurve" smooth="yes"/>
+      <point x="81" y="50"/>
+      <point x="97" y="66"/>
+      <point x="108" y="66" type="qcurve" smooth="yes"/>
+      <point x="119" y="66"/>
+      <point x="135" y="50"/>
+      <point x="135" y="39" type="qcurve" smooth="yes"/>
+      <point x="135" y="28"/>
+      <point x="119" y="12"/>
+    </contour>
+  </outline>
+</glyph>

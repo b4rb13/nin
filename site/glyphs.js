@@ -19,10 +19,14 @@ function pointsFor(contour) {
   return points
 }
 
-// Nin uses a linear wght axis. Each contour has matching point order and
-// on-curve flags at both endpoints, verified when extracting the outlines.
-function interpolate([width, contours], [boldWidth, boldContours], weight) {
-  const t = (weight - 400) / 300
+// The exported drawings alternate upright and italic at each master.
+const masters = [100, 400, 700, 900]
+function interpolate(glyph, face, weight) {
+  const next = masters.findIndex((w, i) => i > 0 && weight <= w)
+  const index = 1 + 2 * (next - 1) + face
+  const [width, contours] = glyph[index]
+  const [boldWidth, boldContours] = glyph[index + 2]
+  const t = (weight - masters[next - 1]) / (masters[next] - masters[next - 1])
   const mix = (a, b) => Math.round((a + (b - a) * t) * 100) / 100
   return [
     mix(width, boldWidth),
@@ -91,7 +95,7 @@ export function initGlyphs(letters, copy) {
   let outlined = false
   function preview(ch) {
     const glyph = letters[ch]
-    const drawing = interpolate(glyph[face + 1], glyph[face + 3], weight.valueAsNumber)
+    const drawing = interpolate(glyph, face, weight.valueAsNumber)
     draw(get('#drawing'), drawing, outlined)
     get('#glyphName').textContent = glyph[0].toLowerCase()
     get('#code').textContent = 'U+' + ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')
@@ -147,7 +151,10 @@ export function initGlyphs(letters, copy) {
       preview(current.textContent)
     }
   weight.oninput = () => {
-    weight.style.setProperty('--fill', (weight.valueAsNumber - 400) / 3 + '%')
+    weight.style.setProperty(
+      '--fill',
+      ((weight.valueAsNumber - weight.min) / (weight.max - weight.min)) * 100 + '%',
+    )
     get('#glyphWeightValue').value = weight.value
     map.style.fontWeight = weight.value
     preview(current.textContent)

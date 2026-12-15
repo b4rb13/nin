@@ -1,13 +1,14 @@
 """Validate outlines and spacing in the static and variable desktop and web fonts."""
 
 from pathlib import Path
+from io import BytesIO
 from itertools import product
 import pathops
 from fontTools.ttLib import TTFont
 from fontTools.pens.recordingPen import RecordingPen
 from fontTools.varLib.instancer import instantiateVariableFont
 
-from variable import CLEARANCE, kerning
+from variable import CLEARANCE, MASTERS, WEIGHTS, kerning, stem, style_name
 
 root = Path(__file__).parent
 expected = {
@@ -159,68 +160,99 @@ for style in ["Regular", "Italic", "Bold", "Bold Italic"]:
     assert not overlaps
 
 
-def check_variable(light_style, heavy_style, stem):
-    light, heavy = [TTFont(root / "fonts" / f"Nin-{s}.ttf") for s in (light_style, heavy_style)]
-    cm = light.getBestCmap()
-    desktop, web = [TTFont(root / "fonts" / f"Nin-{stem}.{ext}") for ext in ("ttf", "woff2")]
+def check_variable(italic):
+    label = "VariableItalic" if italic else "Variable"
+    light_style = style_name(400, italic)
+    faces = {w: TTFont(root / "fonts" / (stem(w, italic) + ".ttf")) for w in WEIGHTS}
+    cm = faces[400].getBestCmap()
+    desktop, web = [TTFont(root / "fonts" / f"Nin-{label}.{ext}") for ext in ("ttf", "woff2")]
     for tag in ("fvar", "STAT", "gvar", "HVAR", "GPOS", "GDEF", "GSUB"):
-        assert desktop.getTableData(tag) == web.getTableData(tag), (stem, tag)
+        assert desktop.getTableData(tag) == web.getTableData(tag), (label, tag)
     for font in (desktop, web):
         axis, = font["fvar"].axes
-        assert (axis.axisTag, axis.minValue, axis.defaultValue, axis.maxValue) == ("wght", 400, 400, 700)
+        assert (axis.axisTag, axis.minValue, axis.defaultValue, axis.maxValue) == ("wght", 100, 400, 900)
         names = font["name"].getDebugName
         assert names(1) == names(16) == "Nin Variable"
         assert names(6) == "NinVariable-" + light_style
-        assert names(5) == light["name"].getDebugName(5)
-        assert bool(font["OS/2"].fsSelection & 1) == (light_style == "Italic")
+        assert names(5) == faces[400]["name"].getDebugName(5)
+        assert bool(font["OS/2"].fsSelection & 1) == italic
         assert font.getBestCmap() == cm
-        assert font.getGlyphOrder() == light.getGlyphOrder() == heavy.getGlyphOrder()
+        assert font.getGlyphOrder() == faces[400].getGlyphOrder()
         instances = font["fvar"].instances
-        assert [i.coordinates["wght"] for i in instances] == [400, 500, 600, 700]
-        assert len({names(i.postscriptNameID) for i in instances}) == 4
+        assert [i.coordinates["wght"] for i in instances] == list(WEIGHTS)
+        assert [names(i.subfamilyNameID) for i in instances] == [style_name(w, italic) for w in WEIGHTS]
+        assert len({names(i.postscriptNameID) for i in instances}) == len(WEIGHTS)
 
-    start, end = kerning(light), kerning(heavy)
+    targets = {w: kerning(font) for w, font in faces.items()}
     for pair, value in CLEARANCE[light_style].items():
-        start[tuple(cm[ord(ch)] for ch in pair)] = value
-    for weight, master, target in [(400, light, start), (700, heavy, end)]:
-        for font in (desktop, web):
-            instance = instantiateVariableFont(font, {"wght": weight})
-            assert instance["hmtx"].metrics == master["hmtx"].metrics
-            assert kerning(instance) == target
-            for glyph in master.getGlyphOrder():
-                assert outline(master, glyph) == outline(instance, glyph), (stem, weight, glyph)
+        targets[400][tuple(cm[ord(ch)] for ch in pair)] = value
+    for weight, face in faces.items():
+        woff = TTFont(root / "fonts" / (stem(weight, italic) + ".woff2"))
+        for font in (face, woff):
+            names = font["name"].getDebugName
+            assert "fvar" not in font and font.getBestCmap() == cm
+            assert names(6) == stem(weight, italic)
+            assert names(16) == "Nin" and names(17) == style_name(weight, italic)
+            assert names(5) == desktop["name"].getDebugName(5)
+            assert font["OS/2"].usWeightClass == weight
+            assert bool(font["OS/2"].fsSelection & 1) == italic
+        assert kerning(woff) == kerning(face)
+        # Check both variable containers at the masters and the named instances
+        # against the desktop font. Web and desktop variation tables are identical.
+        for vf in ((desktop, web) if weight in MASTERS else (desktop,)):
+            instance = instantiateVariableFont(vf, {"wght": weight})
+            # TrueType rounds fractional interpolated points on serialization.
+            if weight not in MASTERS:
+                buf = BytesIO()
+                instance.save(buf)
+                instance = TTFont(buf)
+            assert instance["hmtx"].metrics == face["hmtx"].metrics == woff["hmtx"].metrics, (label, weight)
+            assert kerning(instance) == targets[weight], (label, weight, "kerning")
+            for glyph in face.getGlyphOrder():
+                assert outline(face, glyph) == outline(instance, glyph) == outline(woff, glyph), (label, weight, glyph)
 
     letters = [chr(c) for c in sorted(expected)]
     extra = CLEARANCE[light_style]
-    for weight in (425, 475, 500, 537, 550, 600, 675):
-        instance = instantiateVariableFont(desktop, {"wght": weight})
-        factor = (weight - 400) / 300
-        pairs = kerning(instance)
+    previous = {}
+    for weight in sorted(set(WEIGHTS) | {137, 250, 375, 425, 475, 537, 550, 675, 750, 862}):
+        instance = faces.get(weight) or instantiateVariableFont(desktop, {"wght": weight})
+        lo, hi = next((a, b) for a, b in zip(MASTERS, MASTERS[1:]) if a <= weight <= b)
+        start, end = targets[lo], targets[hi]
+        factor = (weight - lo) / (hi - lo)
+        pairs = targets[weight] if weight in targets else kerning(instance)
         for p in start.keys() | end.keys():
             value = start.get(p, 0) * (1 - factor) + end.get(p, 0) * factor
             assert abs(pairs.get(p, 0) - value) <= 1, (weight, p)
         paths = {}
         gs = instance.getGlyphSet()
-        for ch in set(letters).union(*extra):
+        all_visible = weight in (100, 900)
+        chars = {chr(c) for c, n in cm.items() if instance["hmtx"][n][0] and instance["glyf"][n].numberOfContours}
+        for ch in (chars if all_visible else set(letters).union(*extra)):
             n = cm[ord(ch)]
             p = paths[ch] = pathops.Path()
             gs[n].draw(p.getPen(glyphSet=gs))
-            if ord(ch) in expected:
+            if not instance["glyf"][n].isComposite():
                 simple = pathops.simplify(p)
-                assert abs(simple.area - p.area) < 1, (stem, weight, ch)
-                assert len(list(simple.contours)) == len(list(p.contours)), (stem, weight, ch)
+                assert abs(simple.area - p.area) < 1, (label, weight, ch)
+                assert len(list(simple.contours)) == len(list(p.contours)), (label, weight, ch)
         for ch in "բԹթտռՆինAVax":
             n = cm[ord(ch)]
-            a, b, mid = [f["glyf"][n].coordinates for f in (light, heavy, instance)]
+            a, b, mid = [f["glyf"][n].coordinates for f in (faces[lo], faces[hi], instance)]
+            if weight in WEIGHTS:
+                path = pathops.Path()
+                gs[n].draw(path.getPen())
+                density = path.area / instance["hmtx"][n][0]
+                assert density > previous.get(n, 0), (label, weight, ch)
+                previous[n] = density
             assert len(a) == len(b) == len(mid)
             for first, last, actual in zip(a, b, mid):
                 for x, y, z in zip(first, last, actual):
-                    assert abs(x + (y - x) * factor - z) <= 1, (stem, weight, ch)
-        overlaps = collisions(instance, paths, pairs, product(letters, repeat=2))
+                    assert abs(x + (y - x) * factor - z) <= 1, (label, weight, ch)
+        overlaps = collisions(instance, paths, pairs, product(paths if all_visible else letters, repeat=2))
         overlaps += collisions(instance, paths, pairs, extra)
-        assert not overlaps, (stem, weight, overlaps[:10])
-    print(stem, "both masters matched, seven intermediate weights checked")
+        assert not overlaps, (label, weight, overlaps[:10])
+    print(label, "four masters and nine named instances matched, ten custom weights checked")
 
 
-check_variable("Regular", "Bold", "Variable")
-check_variable("Italic", "BoldItalic", "VariableItalic")
+check_variable(False)
+check_variable(True)

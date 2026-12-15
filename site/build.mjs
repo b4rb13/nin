@@ -13,8 +13,8 @@ const html = (await readFile('site/index.html', 'utf8'))
 const { hashes } = JSON.parse(await readFile('site/outlines.json', 'utf8'))
 await mkdir('public/fonts', { recursive: true })
 if (local) await copyFile('dist/' + archive, 'public/' + archive)
-for (const style of ['Regular', 'Italic', 'Bold', 'BoldItalic', 'Variable', 'VariableItalic']) {
-  const file = `Nin-${style}.woff2`
+for (const file of Object.keys(hashes)) {
+  if (!/^Nin-[A-Za-z]+\.woff2$/.test(file)) throw new Error('Unexpected font filename')
   const font = await readFile('fonts/' + file)
   if (createHash('sha256').update(font).digest('hex') !== hashes[file]) {
     throw new Error(`${file} changed. Run python site/extract.py to rebuild the glyphs.`)
@@ -28,9 +28,10 @@ for (const file of ['nin.css', 'nin-variable.css']) {
 for (const file of ['OFL.txt', 'specimen.png']) {
   await copyFile(file, 'public/' + file)
 }
+const js = await readFile('site/site.js', 'utf8')
+await writeFile('public/site.js', js.replaceAll('{{VERSION}}', version))
 for (const file of [
   'site.css',
-  'site.js',
   'glyphs.js',
   'outlines.json',
   'ui.woff2',

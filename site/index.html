@@ -6,7 +6,7 @@
     <title>Nin — Armenian &amp; Latin Display Serif</title>
     <meta
       name="description"
-      content="Try Nin from Regular to Bold in upright and italic. Set Armenian and Latin text, explore the outlines, and download the open source variable font."
+      content="Try Nin from Thin to Black in upright and italic. Compare nine weights in Armenian and Latin, explore the outlines, and download the open source variable font."
     />
     <meta name="theme-color" content="#77192c" />
     <meta property="og:title" content="Նին · Nin — Armenian &amp; Latin" />
@@ -140,6 +140,7 @@
               <button data-style="regular" aria-pressed="true">Upright</button>
               <button data-style="italic" aria-pressed="false">Italic</button>
               <button data-style="compare" aria-pressed="false">Compare</button>
+              <button data-style="family" aria-pressed="false">All weights</button>
             </div>
             <select id="stylePicker" aria-label="Font style"></select>
             <div class="range">
@@ -183,12 +184,12 @@
             <div class="axis">
               <label for="weight">Weight</label>
               <output id="weightValue" for="weight">400</output>
-              <input id="weight" type="range" min="400" max="700" value="400" />
+              <input id="weight" type="range" min="100" max="900" value="400" />
             </div>
             <div class="axis" id="alternative" hidden>
               <label for="other">Compare with</label>
               <output id="otherValue" for="other">700</output>
-              <input id="other" type="range" min="400" max="700" value="700" />
+              <input id="other" type="range" min="100" max="900" value="700" />
             </div>
           </div>
           <div class="editor">
@@ -200,6 +201,11 @@ Yerevan, my beautiful city.</textarea>
             <div class="second other" hidden aria-hidden="true"></div>
             <div class="second italic" hidden aria-hidden="true"></div>
             <div class="second other italic" hidden aria-hidden="true"></div>
+            <div id="family" hidden>
+              <div class="family-row family-head" aria-hidden="true">
+                <span>Weight</span><span>Upright</span><span>Italic</span>
+              </div>
+            </div>
           </div>
           <div id="warning" role="status" hidden></div>
           <div class="actions">
@@ -246,7 +252,7 @@ Yerevan, my beautiful city.</textarea>
             <div class="axis">
               <label for="glyphWeight">Weight</label>
               <output id="glyphWeightValue" for="glyphWeight">400</output>
-              <input id="glyphWeight" type="range" min="400" max="700" value="400" />
+              <input id="glyphWeight" type="range" min="100" max="900" value="400" />
             </div>
             <div id="drawing" aria-hidden="true"><span>Ն</span></div>
             <div class="glyph-caption">
@@ -266,13 +272,13 @@ Yerevan, my beautiful city.</textarea>
           <p>
             The Armenian letters were drawn to sit beside the Latin forms of
             <a href="https://github.com/Instrument/instrument-serif">Instrument Serif</a>.
-            Try <span lang="hy">Թեթև քամի անտառում</span> at any weight from Regular (400)
-            to Bold (700), in upright or italic.
+            Try <span lang="hy">Թեթև քամի անտառում</span> at any weight from Thin (100)
+            to Black (900), in upright or italic.
           </p>
           <p>
             Use Nin in personal and commercial work under the
             <a href="/OFL.txt">SIL Open Font License 1.1</a>. The download includes both variable
-            fonts and four static styles for desktop and web, plus CSS and an offline tester.
+            fonts and 18 static styles for desktop and web, plus CSS and an offline tester.
           </p>
           <div class="resources">
             <a class="download" href="{{ZIP}}"

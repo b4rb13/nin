@@ -466,7 +466,8 @@ footer a:hover:after {
   font-size: 14px;
 }
 .weights .axis {
-  padding: 15px 0;
+  container-type: inline-size;
+  padding: 14px 0 8px;
 }
 .axis output {
   font-size: inherit;
@@ -482,14 +483,30 @@ footer a:hover:after {
 .presets {
   display: flex;
   justify-content: space-between;
-  gap: 8px;
-  grid-column: 4;
-  padding-left: 10px;
+  grid-column: 1/-1;
+  padding-top: 5px;
   font: 22px/1 var(--serif);
 }
 .presets button {
   min-height: 36px;
-  padding: 0 6px;
+  padding: 0 4px;
+}
+@container (max-width: 690px) {
+  .presets {
+    font-size: clamp(15px, 3.6cqw, 20px);
+  }
+  .presets button {
+    flex: 1;
+    padding: 0;
+  }
+  .presets span {
+    display: none;
+  }
+  .presets button::after {
+    content: attr(data-weight);
+    font: 550 13px/1 var(--ui);
+    font-variant-numeric: tabular-nums;
+  }
 }
 .presets button:hover,
 .presets button[aria-pressed='true'] {
@@ -497,10 +514,6 @@ footer a:hover:after {
   text-underline-offset: 5px;
   text-decoration-thickness: 1px;
   color: var(--accent);
-}
-.weights:has(#alternative:not([hidden])) .presets {
-  grid-column: 1/-1;
-  padding: 5px 0 0;
 }
 output {
   text-align: right;
@@ -614,6 +627,97 @@ input[type='range']::-moz-range-thumb {
 }
 .editor .second::before {
   margin-bottom: calc(var(--size) * 0.32);
+}
+.editor[data-style='family'] {
+  margin: 0;
+}
+.editor[data-style='family'] .primary {
+  display: grid;
+  grid-template-columns: clamp(82px, 14vw, 210px) 1fr;
+  align-items: center;
+  border-bottom: 1px solid var(--rule);
+  padding: 14px 0;
+}
+.editor[data-style='family'] .primary::before {
+  content: 'Edit text';
+  font: 500 14px/1.4 var(--ui);
+  letter-spacing: normal;
+  text-align: left;
+}
+.editor[data-style='family'] #text {
+  font: 400 24px/1.25 var(--serif);
+  letter-spacing: normal;
+  text-align: left;
+  padding: 4px 0;
+}
+.family-row {
+  display: grid;
+  grid-template-columns: clamp(82px, 14vw, 210px) repeat(2, minmax(0, 1fr));
+  align-items: center;
+}
+.family-row + .family-row {
+  border-top: 1px solid var(--rule);
+}
+.family-row button {
+  color: inherit;
+  display: block;
+  text-align: inherit;
+  padding: 0.28em 0.12em 0.32em;
+  min-height: 48px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-radius: 4px;
+}
+.family-row button:hover,
+.family-row button:focus-visible {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+.family-label,
+.family-head {
+  text-align: left;
+  font: 500 14px/1.4 var(--ui);
+  letter-spacing: normal;
+}
+.family-label strong {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  margin-right: 8px;
+}
+.family-head {
+  padding: 14px 0;
+  font-size: 11px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.family-head span:not(:first-child) {
+  text-align: center;
+}
+@media (max-width: 930px) {
+  .family-label {
+    font-size: 12px;
+  }
+  .family-label strong {
+    display: block;
+  }
+}
+@media (max-width: 540px) {
+  .family-row:not(.family-head) {
+    grid-template-columns: 82px minmax(0, 1fr);
+    padding: 8px 0;
+  }
+  .family-label {
+    grid-row: span 2;
+  }
+  .family-row button {
+    min-height: 40px;
+  }
+  .family-head {
+    display: none;
+  }
+  .family-head + .family-row {
+    border-top: 0;
+  }
 }
 #warning {
   font: 500 14px/1.5 var(--ui);
@@ -898,12 +1002,6 @@ dialog button {
   }
   .weights .axis {
     padding: 13px 0 7px;
-  }
-  .weights .presets {
-    grid-column: 1/-1;
-    padding: 5px 0 0;
-    font-size: 20px;
-    gap: 0;
   }
   #alternative {
     border-top: 1px dashed var(--rule);

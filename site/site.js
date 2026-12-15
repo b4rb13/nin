@@ -1,4 +1,4 @@
-import { initGlyphs } from './glyphs.js'
+import { initGlyphs } from './glyphs.js?v={{VERSION}}'
 
 const el = (selector) => document.querySelector(selector)
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
@@ -117,22 +117,63 @@ const ranges = { weight: '', other: '', size: ' px', space: ' em', height: '' }
 const settings = { ...defaults }
 const weight = el('#weight')
 const other = el('#other')
-const names = { 400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bold' }
+const family = el('#family')
+const measure = document.createElement('canvas').getContext('2d')
+const names = {
+  100: 'Thin',
+  200: 'ExtraLight',
+  300: 'Light',
+  400: 'Regular',
+  500: 'Medium',
+  600: 'SemiBold',
+  700: 'Bold',
+  800: 'ExtraBold',
+  900: 'Black',
+}
 
 function weightLabels() {
-  for (const item of editor.children) {
+  for (const item of [primary, ...comparisons]) {
     const value = item.classList.contains('other') ? other.value : weight.value
     const style = item.classList.contains('italic') ? 'Italic' : 'Upright'
     item.dataset.label = `${style} · ${value}`
   }
 }
 
+for (const [value, name] of Object.entries(names)) {
+  const row = document.createElement('div')
+  row.className = 'family-row'
+  const label = document.createElement('span')
+  label.className = 'family-label'
+  label.innerHTML = `<strong>${value}</strong> ${name}`
+  row.append(label)
+  for (const style of ['regular', 'italic']) {
+    const button = document.createElement('button')
+    button.style.fontWeight = value
+    if (style === 'italic') button.style.fontStyle = 'italic'
+    const title = `Try ${name}${style === 'italic' ? ' Italic' : ''} · ${value}`
+    button.title = title
+    button.setAttribute('aria-label', title)
+    button.onclick = () => {
+      setRange('weight', value)
+      setField('style', style)
+      weight.focus({ preventScroll: true })
+      playground.scrollIntoView({ behavior: 'instant' })
+    }
+    row.append(button)
+  }
+  family.append(row)
+}
+const familyButtons = [...family.querySelectorAll('button')]
+
 for (const slider of [weight, other]) {
   const presets = document.createElement('div')
   presets.className = 'presets'
   for (const [value, name] of Object.entries(names)) {
     const b = document.createElement('button')
-    b.textContent = name
+    const label = document.createElement('span')
+    label.textContent = name
+    b.append(label)
+    b.setAttribute('aria-label', `${slider.labels[0].textContent} ${name}, ${value}`)
     b.title = `${name} · ${value}`
     b.dataset.weight = value
     b.style.fontWeight = value
@@ -147,6 +188,9 @@ function resizeText() {
 }
 function syncText() {
   for (const sample of comparisons) sample.textContent = text.value
+  if (!family.hidden) {
+    for (const button of familyButtons) button.textContent = text.value || 'Նին · Nin'
+  }
   resizeText()
   if (!letters) return
   const missing = [
@@ -179,6 +223,8 @@ function setField(key, value) {
   editor.dataset.style = settings.style
   editor.style.textAlign = settings.align
   picker.value = settings.style
+  family.hidden = settings.style !== 'family'
+  el('.weights').hidden = !family.hidden
   el('#alternative').hidden = settings.style !== 'compare'
   for (const sample of comparisons) sample.hidden = settings.style !== 'compare'
   if (key === 'style' && autoSize) setRange('size', defaultSize())
@@ -202,7 +248,19 @@ function setRange(key, value) {
   resizeText()
 }
 function defaultSize() {
-  return Math.min(160, Math.max(23, Math.floor(primary.clientWidth / 11.2)))
+  // Measure once at the widest weight so dragging the slider never changes
+  // the type size and the two specimens keep the same line breaks when possible.
+  const width = (family.hidden ? primary : familyButtons[0]).clientWidth
+  let em = 8
+  for (const style of ['normal', 'italic']) {
+    measure.font = `${style} 900 100px "Nin Variable"`
+    for (const line of text.value.split('\n')) {
+      em = Math.max(em, measure.measureText(line).width / 100 + 0.5)
+    }
+  }
+  const min = family.hidden ? 23 : 16
+  const max = family.hidden ? 160 : 68
+  return Math.min(max, Math.max(min, Math.floor(width / Math.min(14, em))))
 }
 function restore(params = new URLSearchParams()) {
   // Preview links shared before the weight slider used four style IDs.
@@ -232,7 +290,11 @@ for (const key of Object.keys(ranges)) {
     setRange(key, e.target.value)
   }
 }
-text.oninput = syncText
+function changeText() {
+  if (autoSize) setRange('size', defaultSize())
+  syncText()
+}
+text.oninput = changeText
 el('#edit').onclick = () => {
   text.focus()
   text.select()
@@ -240,7 +302,7 @@ el('#edit').onclick = () => {
 el('#shuffle').onclick = () => {
   sample = (sample + 1) % samples.length
   text.value = samples[sample]
-  syncText()
+  changeText()
 }
 el('#reset').onclick = () => {
   restore()
@@ -283,7 +345,18 @@ el('#css').onclick = () => {
   const compare = `
 .nin.italic { font-style: italic; }
 .nin.other { font-weight: ${other.value}; }`
-  copy(body + (settings.style === 'compare' ? compare : ''), 'CSS copied')
+  const all = Object.keys(names)
+    .map((w) => `.nin.w${w} { font-weight: ${w}; }`)
+    .join('\n')
+  const extra =
+    settings.style === 'family'
+      ? `
+.nin.italic { font-style: italic; }
+${all}`
+      : settings.style === 'compare'
+        ? compare
+        : ''
+  copy(body + extra, 'CSS copied')
 }
 el('#share').onclick = () => {
   const params = new URLSearchParams({ ...settings, text: text.value })
@@ -311,7 +384,7 @@ new ResizeObserver(([entry]) => {
 }).observe(primary)
 document.fonts.ready.then(() => {
   fitTitle()
-  resizeText()
+  changeText()
 })
 document.fonts.addEventListener('loadingdone', resizeText)
 

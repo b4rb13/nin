@@ -12,7 +12,7 @@ from fontTools.ttLib import TTFont
 
 root = Path(__file__).resolve().parents[1]
 out = {"hashes": {}, "letters": {}}
-styles = ("Regular", "Italic", "Bold", "BoldItalic")
+styles = ("Thin", "ThinItalic", "Regular", "Italic", "Bold", "BoldItalic", "Black", "BlackItalic")
 for style in styles:
     path = root / "fonts" / f"Nin-{style}.woff2"
     out["hashes"][path.name] = sha256(path.read_bytes()).hexdigest()
@@ -36,14 +36,13 @@ for style in styles:
             start = last + 1
         entry.append([f["hmtx"][glyphname][0], contours])
 
-for style in ("Variable", "VariableItalic"):
-    path = root / "fonts" / f"Nin-{style}.woff2"
+for path in sorted((root / "fonts").glob("Nin-*.woff2")):
     out["hashes"][path.name] = sha256(path.read_bytes()).hexdigest()
 
-for name, regular, italic, bold, bold_italic in out["letters"].values():
-    # The inspector interpolates corresponding points between the masters.
-    for light, heavy in ((regular, bold), (italic, bold_italic)):
-        assert [c[2::3] for c in light[1]] == [c[2::3] for c in heavy[1]], name
+for label, *masters in out["letters"].values():
+    assert len(masters) == len(styles)
+    for a, b in zip(masters, masters[2:]):
+        assert [c[2::3] for c in a[1]] == [c[2::3] for c in b[1]], label
 print(len(out["letters"]), "visible characters in", len(styles), "styles")
 (root / "site" / "outlines.json").write_text(
     json.dumps(out, ensure_ascii=False, separators=(",", ":")) + "\n"

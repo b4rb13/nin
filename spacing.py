@@ -26,8 +26,8 @@ def pair_tables(font, kerning):
     return buildPairPosGlyphs(pairs, font.getReverseGlyphMap())
 
 
-def bold_layout(font, kerning, widths):
-    # The bold UFO contains both scripts, so replace the Latin 400 pairs.
+def master_layout(font, kerning, widths):
+    # Complete masters contain both scripts, so replace the Latin 400 pairs.
     table = font["GPOS"].table
     pair_lookup, = [lookup for lookup in table.LookupList.Lookup if lookup.LookupType == 2]
     pair_lookup.SubTable = pair_tables(font, kerning)

@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="uni055D" format="2">
+  <advance width="140"/>
+  <unicode hex="055D"/>
+  <outline>
+    <contour>
+      <point x="-169" y="710" type="line" smooth="yes"/>
+      <point x="-187" y="736"/>
+      <point x="-123" y="754" type="qcurve" smooth="yes"/>
+      <point x="-43" y="777" type="line" smooth="yes"/>
+      <point x="-2" y="789"/>
+      <point x="3" y="766" type="qcurve" smooth="yes"/>
+      <point x="48" y="564" type="line" smooth="yes"/>
+      <point x="53" y="543"/>
+      <point x="-4" y="530" type="qcurve" smooth="yes"/>
+      <point x="-40" y="522"/>
+      <point x="-51" y="538" type="qcurve" smooth="yes"/>
+    </contour>
+  </outline>
+</glyph>

@@ -4,6 +4,7 @@ from pathlib import Path
 import subprocess
 import sys
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+from variable import WEIGHTS, stem
 
 root = Path(__file__).resolve().parent
 subprocess.run([sys.executable, root / "check.py"], check=True)
@@ -15,10 +16,8 @@ bundle = dist / f"{name}.zip"
 files = [
     "README.md", "BUILD.md", "OFL.txt", "CHANGELOG.md", "VERSION",
     "specimen.html", "specimen.png", "fonts/nin.css",
-    "fonts/Nin-Regular.ttf", "fonts/Nin-Italic.ttf",
-    "fonts/Nin-Regular.woff2", "fonts/Nin-Italic.woff2",
-    "fonts/Nin-Bold.ttf", "fonts/Nin-BoldItalic.ttf",
-    "fonts/Nin-Bold.woff2", "fonts/Nin-BoldItalic.woff2",
+    *[f"fonts/{stem(w, italic)}.{ext}" for w in WEIGHTS
+      for italic in (False, True) for ext in ("ttf", "woff2")],
     "fonts/nin-variable.css",
     "fonts/Nin-Variable.ttf", "fonts/Nin-VariableItalic.ttf",
     "fonts/Nin-Variable.woff2", "fonts/Nin-VariableItalic.woff2",

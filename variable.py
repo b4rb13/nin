@@ -1,4 +1,4 @@
-"""Build upright and italic weight axes from Nin's four static masters."""
+"""Build upright and italic weight axes from four compatible masters per style."""
 from fontTools import varLib
 from fontTools.designspaceLib import DesignSpaceDocument
 from fontTools.otlLib.builder import buildStatTable
@@ -7,10 +7,24 @@ from fontTools.ttLib import TTFont
 from spacing import pair_tables
 
 FAMILY = "Nin Variable"
-WEIGHTS = {400: "Regular", 500: "Medium", 600: "SemiBold", 700: "Bold"}
+WEIGHTS = {
+    100: "Thin", 200: "ExtraLight", 300: "Light", 400: "Regular", 500: "Medium",
+    600: "SemiBold", 700: "Bold", 800: "ExtraBold", 900: "Black",
+}
+MASTERS = (100, 400, 700, 900)
+
+
+def style_name(weight, italic):
+    if italic and weight == 400:
+        return "Italic"
+    return WEIGHTS[weight] + (" Italic" if italic else "")
+
+
+def stem(weight, italic):
+    return "Nin-" + style_name(weight, italic).replace(" ", "")
 
 # These punctuation pairs clear at both ends but cross in between. Add
-# clearance at the light end of the variable fonts so they approach 700
+# clearance at the 400 master of the variable fonts so they approach 700
 # from the same side. Units are thousandths of an em, by upright / italic.
 CLEARANCE = {
     "Regular": {"g՜": 165, "g՞": 165, "×՛": 15, "×՜": 45, "×՞": 45,
@@ -60,18 +74,20 @@ def kerning(font):
     return pairs
 
 
-def match_layout(light, heavy):
-    """Give both masters the same pair structure, including one-sided pairs."""
-    a, b = kerning(light), kerning(heavy)
-    cmap = light.getBestCmap()
-    for pair, value in CLEARANCE[light["name"].getDebugName(2)].items():
-        a[tuple(cmap[ord(ch)] for ch in pair)] = value
-    keys = sorted(a.keys() | b.keys())
-    for font, values in ((light, a), (heavy, b)):
+def match_layout(masters):
+    """Give every master the same pair structure, including one-sided pairs."""
+    pairs = {weight: kerning(font) for weight, font in masters.items()}
+    regular = masters[400]
+    cmap = regular.getBestCmap()
+    for pair, value in CLEARANCE[regular["name"].getDebugName(2)].items():
+        pairs[400][tuple(cmap[ord(ch)] for ch in pair)] = value
+    keys = sorted(set().union(*pairs.values()))
+    for weight, font in masters.items():
+        values = pairs[weight]
         table = font["GPOS"].table
         lookups = table.LookupList.Lookup
         # The 400 master has an extra Armenian-only lookup at the end.
-        if font is light:
+        if weight == 400:
             if len(lookups) != 5 or lookups[-1].LookupType != 2:
                 raise ValueError("Unexpected Armenian kerning layout")
             lookups.pop()
@@ -86,16 +102,14 @@ def match_layout(light, heavy):
 
 
 def build_variable(out, italic):
-    styles = ("Italic", "BoldItalic") if italic else ("Regular", "Bold")
-    masters = [TTFont(out / f"Nin-{s}.ttf", recalcTimestamp=False) for s in styles]
-    match_layout(*masters)
+    masters = {w: TTFont(out / (stem(w, italic) + ".ttf"), recalcTimestamp=False) for w in MASTERS}
+    match_layout(masters)
     ds = DesignSpaceDocument()
-    ds.addAxisDescriptor(name="Weight", tag="wght", minimum=400, default=400, maximum=700)
-    for weight, master in zip((400, 700), masters):
+    ds.addAxisDescriptor(name="Weight", tag="wght", minimum=min(MASTERS), default=400, maximum=max(MASTERS))
+    for weight, master in masters.items():
         ds.addSourceDescriptor(font=master, name=str(weight), location={"Weight": weight})
-    for weight, name in WEIGHTS.items():
-        if italic:
-            name = "Italic" if weight == 400 else name + " Italic"
+    for weight in WEIGHTS:
+        name = style_name(weight, italic)
         ds.addInstanceDescriptor(
             familyName=FAMILY, styleName=name, location={"Weight": weight},
             postScriptFontName="NinVariable-" + name.replace(" ", ""),
@@ -106,12 +120,12 @@ def build_variable(out, italic):
     vf, _, _ = varLib.build(ds, optimize=False, exclude=["cvar", "STAT"])
     vf.recalcTimestamp = False
     remove_hints(vf)
-    style = styles[0]
+    style = style_name(400, italic)
     psname = "NinVariable-" + style
     names = vf["name"]
     revision = names.getDebugName(5).split()[-1]
     for key, value in {
-        0: masters[1]["name"].getDebugName(0),
+        0: masters[900]["name"].getDebugName(0),
         1: FAMILY, 16: FAMILY, 3: f"{revision};NONE;{psname}",
         4: FAMILY + " " + style, 6: psname,
         25: "NinVariableItalic" if italic else "NinVariable",
@@ -130,8 +144,9 @@ def build_variable(out, italic):
     if missing := {g for g in vf.getGlyphOrder() if not vf["gvar"].variations.get(g)}:
         raise ValueError(f"Incompatible masters for {missing}")
 
-    stem = "Nin-VariableItalic" if italic else "Nin-Variable"
-    vf.save(out / (stem + ".ttf"))
+    filename = "Nin-VariableItalic" if italic else "Nin-Variable"
+    vf.save(out / (filename + ".ttf"))
     vf.flavor = "woff2"
-    vf.save(out / (stem + ".woff2"))
-    print(stem, "wght 400–700")
+    vf.save(out / (filename + ".woff2"))
+    print(filename, "wght 100–900")
+    return TTFont(out / (filename + ".ttf"), recalcTimestamp=False)
