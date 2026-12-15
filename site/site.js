@@ -96,6 +96,7 @@ const text = el('#text')
 const second = el('#comparison')
 const samples = [
   text.defaultValue,
+  'Թեթև քամի անտառում\nA light breeze in the forest',
   'Լույս ու ստվեր\nLight and shadow',
   'Գարնան առաջին օրը\nThe first day of spring',
   'Արևը լեռների հետևում է։\nThe sun is behind the hills.',

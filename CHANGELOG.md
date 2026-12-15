@@ -1,5 +1,11 @@
 # Nin releases
 
+## 0.1.2
+
+- Opened up the loops and crossbar joins of Թ and թ in Regular and Italic.
+- Matched the end of տ to its opening stroke with a half-turn and gave ռ a more pronounced inward foot to distinguish it from ո.
+- Preserved character widths, kerning and all other letterforms from 0.1.1.
+
 ## 0.1.1
 
 - Refined the curves and joins of all 86 Armenian characters in Regular and Italic, including և, punctuation and the dram sign.

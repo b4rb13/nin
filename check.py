@@ -74,9 +74,9 @@ for style, source in [("Regular", "normal"), ("Italic", "italic")]:
         simple = pathops.simplify(path)
         assert len(list(path.contours)) == len(list(simple.contours)), (style, chr(code))
         assert abs(path.area - simple.area) < 1, (style, chr(code))
-        if chr(code) in "աբգզժխծձճպռցԳԶԺՋ":
+        if chr(code) in "աբգզթժխծձճպռտցԳԶԹԺՋ":
             holes = [p for p in path.contours if not p.clockwise]
-            expected_count = 0 if chr(code) in "աբխպռ" else 1
+            expected_count = 0 if chr(code) in "աբխպռտ" else 1
             assert len(holes) == expected_count, (style, chr(code), len(holes))
             assert all(p.area > 10000 for p in holes), (style, chr(code))
             assert len(list(path.contours)) == 1 + expected_count
