@@ -17,11 +17,11 @@
     <meta property="og:image" content="https://nin-type.vercel.app/specimen.png" />
     <link rel="canonical" href="https://nin-type.vercel.app/" />
     <link rel="icon" href="/mark.svg" type="image/svg+xml" />
-    <link rel="preload" href="/fonts/Nin-Regular.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/Nin-Italic.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="/fonts/nin.css" />
+    <link rel="preload" href="/fonts/Nin-Regular.woff2?v={{VERSION}}" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Nin-Italic.woff2?v={{VERSION}}" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/fonts/nin.css?v={{VERSION}}" />
     <link rel="stylesheet" href="/site.css" />
-    <script type="module" src="/site.js"></script>
+    <script type="module" src="/site.js?v={{VERSION}}"></script>
   </head>
   <body>
     <a class="skip" href="#playground">Skip to playground</a>
@@ -243,8 +243,9 @@ Yerevan, my beautiful city.</textarea>
           <p>Nin brings Armenian and Latin together in a <em>display serif.</em></p>
           <p>
             The Armenian letters were drawn to sit beside the Latin forms of
-            <a href="https://github.com/Instrument/instrument-serif">Instrument Serif</a>. Try a
-            headline in Regular, then switch to Italic to see how the strokes join and turn.
+            <a href="https://github.com/Instrument/instrument-serif">Instrument Serif</a>.
+            Version {{VERSION}} refines all 86 Armenian characters. Compare the curves of
+            <span lang="hy">բ, ձ, ճ</span> in Regular and Italic.
           </p>
           <p>
             Use Nin in personal and commercial work under the

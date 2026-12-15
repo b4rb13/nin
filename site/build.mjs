@@ -18,7 +18,9 @@ for (const style of ['Regular', 'Italic']) {
   }
   await writeFile('public/fonts/' + file, font)
 }
-for (const file of ['fonts/nin.css', 'OFL.txt', 'specimen.png']) {
+const css = await readFile('fonts/nin.css', 'utf8')
+await writeFile('public/fonts/nin.css', css.replaceAll('.woff2"', `.woff2?v=${version}"`))
+for (const file of ['OFL.txt', 'specimen.png']) {
   await copyFile(file, 'public/' + file)
 }
 for (const file of [

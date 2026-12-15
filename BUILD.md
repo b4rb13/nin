@@ -9,7 +9,9 @@ python3 -m venv .venv
 .venv/bin/python check.py
 ```
 
-The two Latin source subsets live in `source/`. The build uses their original letterforms and metrics. `build.py` draws Armenian outlines on a 1000-unit grid, combines strokes with Skia PathOps, converts the curves to quadratic outlines and adds them to the TrueType fonts. The cursive drawings use a separate design before slanting. `spacing.py` samples each outline, applies optical exceptions and writes an Armenian OpenType kerning lookup.
+The editable Armenian masters are `source/Nin-Armenian-Regular.ufo` and `source/Nin-Armenian-Italic.ufo`. Open either in [Fontra](https://fontra.xyz/) to edit its outlines, advances and individual kerning pairs. Keep the 1000-unit grid. The Italic master already includes its slant. The space in each UFO is for previewing words in the editor.
+
+`build.py` reads the 86 Armenian drawings from each UFO and combines them with the matching Instrument Serif Latin subset in `source/`. The Latin subset supplies the original Latin outlines, spacing and space character. `spacing.py` appends the Armenian kerning pairs from the UFO. The original procedural drawings remain available in [v0.1.0](https://github.com/b4rb13/nin/tree/v0.1.0).
 
 The output lives in `fonts/`. `check.py` compares the desktop and web fonts, checks family and style linking, verifies the Latin outlines against the source and checks every Armenian pair for overlap with kerning enabled.
 
@@ -25,5 +27,5 @@ After rebuilding the fonts, run `.venv/bin/python site/extract.py` and commit `s
 
 1. Update `VERSION`, `CHANGELOG.md` and the download links in `README.md`. The release format is major.minor.patch. Font revisions use one minor digit and two patch digits. For example, release 0.1.0 uses OpenType revision 0.100.
 2. Rebuild and test both styles. Refresh `specimen.png` from the specimen header if the design changes. Run `.venv/bin/python package.py` to assemble the checked fonts and license into a ZIP and write SHA-256 sums under `dist/`.
-3. Check the extracted ZIP offline. Commit source and font outputs together, then publish a matching GitHub release from that commit with the ZIP and checksum file. The GitHub source archive contains the build scripts and Latin inputs.
+3. Check the extracted ZIP offline. Commit source and font outputs together, then publish a matching GitHub release from that commit with the ZIP and checksum file. The GitHub source archive contains the build scripts, editable Armenian masters and Latin inputs.
 4. Give each new build a new version and tag so projects can keep using their chosen version.

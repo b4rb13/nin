@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <key>ascender</key>
+    <integer>990</integer>
+    <key>capHeight</key>
+    <integer>720</integer>
+    <key>copyright</key>
+    <string>Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif); Armenian additions Copyright 2026 The Nin Project Authors (https://github.com/b4rb13/nin).</string>
+    <key>descender</key>
+    <integer>-310</integer>
+    <key>familyName</key>
+    <string>Nin Armenian</string>
+    <key>italicAngle</key>
+    <real>0.0</real>
+    <key>openTypeNameLicense</key>
+    <string>Licensed under the SIL Open Font License, Version 1.1.</string>
+    <key>openTypeNameLicenseURL</key>
+    <string>https://openfontlicense.org/</string>
+    <key>styleName</key>
+    <string>Regular</string>
+    <key>unitsPerEm</key>
+    <integer>1000</integer>
+    <key>xHeight</key>
+    <integer>510</integer>
+  </dict>
+</plist>

@@ -258,7 +258,7 @@ document.fonts.ready.then(() => {
 
 async function loadGlyphs() {
   try {
-    const res = await fetch('/outlines.json')
+    const res = await fetch('/outlines.json' + new URL(import.meta.url).search)
     if (!res.ok) throw Error('Font outlines unavailable')
     letters = (await res.json()).letters
     initGlyphs(letters, copy)

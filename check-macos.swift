@@ -14,7 +14,7 @@ for style in ["Regular", "Italic"] {
     precondition((CTFontCopyFamilyName(font) as String) == "Nin")
     precondition((CTFontCopyPostScriptName(font) as String) == postscript)
     precondition(CTFontGetSymbolicTraits(font).contains(.traitItalic) == (style == "Italic"))
-    let text = "Նին · Երևան, իմ սիրուն քաղաք։ Armenia 0123456789 ֏"
+    let text = "ԱԲԳԴԵԶԷԸԹԺԻԼԽԾԿՀՁՂՃՄՅՆՇՈՉՊՋՌՍՎՏՐՑՒՓՔՕՖ աբգդեզէըթժիլխծկհձղճմյնշոչպջռսվտրցւփքօֆև ՚՛՜՝՞՟։֊֏ · Ինչպե՞ս ես։ Armenia 0123456789 ֏"
     let characters = Array(text.utf16)
     var glyphs = [CGGlyph](repeating: 0, count: characters.count)
     precondition(CTFontGetGlyphsForCharacters(font, characters, &glyphs, characters.count))

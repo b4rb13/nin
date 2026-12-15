@@ -663,6 +663,9 @@ input[type='range']::-moz-range-thumb {
 .story em {
   color: var(--wine);
 }
+.story [lang='hy'] {
+  font: 1.2em/1 var(--serif);
+}
 .story p + p {
   margin-top: 1em;
 }

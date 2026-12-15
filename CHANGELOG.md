@@ -1,5 +1,11 @@
 # Nin releases
 
+## 0.1.1
+
+- Refined the curves and joins of all 86 Armenian characters in Regular and Italic, including և, punctuation and the dram sign.
+- Updated spacing for 79 Armenian pairs in Regular and 161 in Italic. Character widths and the Latin drawings are unchanged.
+- Added editable Armenian UFO masters for both styles and updated the playground’s outline inspector.
+
 ## 0.1.0
 
 First public build for design review.

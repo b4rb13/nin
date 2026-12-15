@@ -4,11 +4,11 @@
 
 Nin is an open source display serif for Armenian and Latin. Its Armenian letters were drawn to sit alongside the Latin forms of [Instrument Serif](https://github.com/Instrument/instrument-serif). Both scripts share a baseline, a narrow silhouette and a 13° italic.
 
-**[Try Nin online](https://nin-type.vercel.app/)** · **[Download Nin 0.1.0](https://github.com/b4rb13/nin/releases/download/v0.1.0/Nin-0.1.0.zip)** · [All releases](https://github.com/b4rb13/nin/releases) · [Report a letter or spacing issue](https://github.com/b4rb13/nin/issues)
+**[Try Nin online](https://nin-type.vercel.app/)** · **[Download Nin 0.1.1](https://github.com/b4rb13/nin/releases/download/v0.1.1/Nin-0.1.1.zip)** · [All releases](https://github.com/b4rb13/nin/releases) · [Report a letter or spacing issue](https://github.com/b4rb13/nin/issues)
 
 Unzip the download and open `specimen.html` to type your own words offline. No installation is needed for the preview.
 
-**Հայերեն** — [Ներբեռնեք Նին տառատեսակը](https://github.com/b4rb13/nin/releases/download/v0.1.0/Nin-0.1.0.zip) և բացեք սեղմված թղթապանակը։ Տառատեսակը փորձելու համար բացեք `specimen.html` ֆայլը։ Համակարգչում տեղադրելու համար ընտրեք `fonts` թղթապանակի երկու TTF ֆայլերը։
+**Հայերեն** — [Ներբեռնեք Նին տառատեսակը](https://github.com/b4rb13/nin/releases/download/v0.1.1/Nin-0.1.1.zip) և բացեք սեղմված թղթապանակը։ Տառատեսակը փորձելու համար բացեք `specimen.html` ֆայլը։ Համակարգչում տեղադրելու համար ընտրեք `fonts` թղթապանակի երկու TTF ֆայլերը։
 
 ## Desktop
 
@@ -51,7 +51,7 @@ Bundle the TTF files and `OFL.txt` with your app. The family name is `Nin`. The 
 
 ## Coverage and status
 
-This first release adds 86 Armenian characters per style, including the 38 capital and 38 lowercase letters, և, punctuation and ֏. Latin coverage follows the Instrument Serif Latin web subset. Nin has no bold weight. Historical characters and the full Latin Extended repertoire are outside this release.
+Nin 0.1.1 refines all 86 Armenian characters in both styles, including 38 capitals, 38 lowercase letters, և, punctuation and ֏. Latin coverage follows the Instrument Serif Latin web subset. Nin has no bold weight. Historical characters and the full Latin Extended repertoire are outside this release.
 
 The Armenian forms and spacing are open for feedback. For an issue, please include the exact text, style, size, operating system, app and a screenshot. See [BUILD.md](BUILD.md) for the source, tests and release process.
 
